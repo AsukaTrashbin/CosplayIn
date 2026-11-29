@@ -10,7 +10,7 @@
         <p class="hero-eyebrow mb-2">KOLEKSI COSPLAYIN</p>
         <h1 class="catalog-title mb-2">Karakter baru, cerita baru.</h1>
         <p class="hero-text mb-0">
-            Pilih kostum yang paling kamu, untuk momen yang paling ditunggu.
+            Pilih kostum yang paling keren untuk momen yang paling ditunggu.
         </p>
     </section>
 
@@ -40,7 +40,7 @@
                                 aria-expanded="false"
                                 aria-controls="kotaDropdownMenu">
                             <span class="text-truncate" data-city-label>
-                                Kota: {{ ! empty($filters['kota']) ? $filters['kota'] : 'Semua' }}
+                                Kota: {{ ! empty($filters['kota']) ? $filters['kota'] : 'semua' }}
                             </span>
                             <svg class="catalog-chevron flex-shrink-0" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -80,7 +80,7 @@
                             <option value="{{ $size }}" @selected(($filters['ukuran'] ?? '') === $size)>
                                 Ukuran: {{ $size }}
                             </option>
-                        @endforeach
+                        @endforeach                        
                     </select>
                 </div>
 
@@ -104,9 +104,9 @@
         </section>
 
         {{-- MAIN CATALOG LAYOUT --}}
-        <section class="row g-4 mt-4 align-items-start">
+        <section class="catalog-main-layout mt-4">
             {{-- SIDEBAR FILTER KIRI --}}
-            <aside class="col-12 col-lg-3">
+            <aside class="catalog-main-sidebar">
                 <div class="filter-sidebar">
                     <div class="d-flex align-items-center justify-content-between mb-4">
                         <h2 class="filter-sidebar-title mb-0">Filter kostum</h2>
@@ -188,45 +188,47 @@
                     <button type="submit" class="btn btn-primary rounded-pill w-100 mt-2">
                         Terapkan filter
                     </button>
-
-                    {{-- Highlight Event / Trending --}}
-                    @php($topTrending = $trending->first())
-                    <div class="event-highlight-box mt-4">
-                        <p class="event-highlight-title mb-1">Lagi ramai di event</p>
-                        @if ($topTrending)
-                            <a href="{{ route('catalog.show', $topTrending) }}" class="event-highlight-link">
-                                {{ $topTrending->character_name }} &rarr;
-                            </a>
-                        @else
-                            <a href="{{ route('catalog.index', ['urutkan' => 'ulasan']) }}" class="event-highlight-link">
-                                Lihat kostum populer &rarr;
-                            </a>
-                        @endif
-                    </div>
                 </div>
+
+                <!-- {{-- Highlight Event / Trending --}}
+                @php($topTrending = $trending->first())
+                <div class="event-highlight-box mt-4">
+                    <p class="event-highlight-title mb-1">Lagi ramai di event</p>
+                    @if ($topTrending)
+                        <a href="{{ route('catalog.show', $topTrending) }}" class="event-highlight-link">
+                            {{ $topTrending->character_name }} &rarr;
+                        </a>
+                    @else
+                        <a href="{{ route('catalog.index', ['urutkan' => 'ulasan']) }}" class="event-highlight-link">
+                            Lihat kostum populer &rarr;
+                        </a>
+                    @endif
+                </div> -->
             </aside>
 
-            {{-- GRID KATALOG KANAN --}}
-            <div class="col-12 col-lg-9">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                    <p class="catalog-result-count mb-0">
-                        {{ $costumes->total() }} kostum untuk kamu
-                    </p>
+            {{-- TOOLBAR KANAN ATAS --}}
+            <div class="catalog-main-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <p class="catalog-result-count mb-0">
+                    {{ $costumes->total() }} kostum untuk kamu
+                </p>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <label for="urutkan" class="catalog-sort-label mb-0">Urutkan:</label>
-                        <select id="urutkan"
-                                name="urutkan"
-                                class="form-select catalog-sort-select"
-                                onchange="this.form.submit()">
-                            @foreach ($sortOptions as $value => $label)
-                                <option value="{{ $value }}" @selected(($filters['urutkan'] ?? 'paling_sesuai') === $value)>
-                                    {{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="urutkan" class="catalog-sort-label mb-0">Urutkan:</label>
+                    <select id="urutkan"
+                            name="urutkan"
+                            class="form-select catalog-sort-select"
+                            onchange="this.form.submit()">
+                        @foreach ($sortOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(($filters['urutkan'] ?? 'paling_sesuai') === $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
+            </div>
+
+            {{-- GRID KATALOG KANAN --}}
+            <div class="catalog-main-results">
 
                 @if ($costumes->isEmpty())
                     <div class="catalog-empty-state text-center py-5 px-4">
