@@ -1,9 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Detail Transaksi '.$booking->booking_code)
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('admin')
 
 <h1>Transaksi {{ $booking->booking_code }}</h1>
 <p>Status: <strong>{{ $booking->statusLabel() }}</strong></p>

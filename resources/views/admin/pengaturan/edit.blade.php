@@ -1,9 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Pengaturan Platform')
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('admin')
 
 <h1>Pengaturan Platform</h1>
 

@@ -1863,3 +1863,415 @@ body {
     font-weight: 700;
     letter-spacing: -0.02em;
 }
+/* =========================================================
+   Admin dashboard
+   ========================================================= */
+.admin-page {
+    --ci-navbar-height: 88px;
+    --admin-bar: #FFE8BF;
+}
+
+.admin-page .ci-container {
+    max-width: 1360px;
+}
+
+.admin-page .navbar-ci {
+    padding-block: 1.25rem;
+}
+
+.admin-shell {
+    display: flex;
+    align-items: stretch;
+    background-color: var(--ci-bg);
+}
+
+.admin-sidebar {
+    position: sticky;
+    top: var(--ci-navbar-height);
+    align-self: flex-start;
+    flex: 0 0 272px;
+    width: 272px;
+    height: calc(100vh - var(--ci-navbar-height));
+    padding: 1.75rem 0 2.5rem;
+    overflow-y: auto;
+    background-color: var(--ci-surface);
+    border-right: 1px solid var(--ci-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-sidebar-heading {
+    padding-inline: 2.125rem;
+    margin-bottom: 1.625rem;
+    color: var(--ci-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.admin-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.admin-sidebar-link {
+    display: block;
+    margin-inline: 1rem;
+    padding: 0.75rem 1.125rem;
+    border-radius: 1rem;
+    color: var(--ci-text);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.admin-sidebar-link:hover {
+    color: var(--ci-text);
+    background-color: var(--ci-pink-soft);
+}
+
+.admin-sidebar-link.active {
+    background-color: var(--ci-accent);
+    font-weight: 600;
+}
+
+.admin-sidebar-footer {
+    margin-top: auto;
+    padding: 0 2.125rem;
+}
+
+.admin-sidebar-footer hr {
+    margin: 0 -1.125rem 2.75rem 0;
+}
+
+.admin-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    background-color: var(--ci-bg);
+}
+
+.admin-page .admin-main > .ci-container {
+    max-width: 1360px;
+    padding: 2rem 3rem 3rem;
+}
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.admin-page .admin-header .catalog-title {
+    font-size: 2.0625rem;
+    letter-spacing: -0.02em;
+}
+
+.admin-period-select {
+    width: auto;
+    min-width: 12rem;
+    padding: 0.75rem 2.75rem 0.75rem 1.5rem;
+    border: 1px solid var(--ci-border);
+    border-radius: 999px;
+    background-color: var(--ci-surface);
+    color: var(--ci-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.admin-period-form {
+    margin-top: 1.25rem;
+}
+
+.admin-period-select:focus {
+    border-color: var(--ci-accent-strong);
+    box-shadow: 0 0 0 0.2rem rgba(255, 201, 201, 0.35);
+}
+
+.admin-kpi-row {
+    margin-bottom: 2rem;
+}
+
+.admin-kpi-card {
+    height: 100%;
+    padding: 1.125rem 1.25rem;
+    border-radius: 1rem;
+}
+
+.admin-kpi-label {
+    font-size: 0.875rem;
+}
+
+.admin-kpi-value {
+    color: var(--ci-text);
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.admin-kpi-revenue {
+    white-space: nowrap;
+    font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+}
+
+.admin-kpi-helper {
+    font-size: 0.75rem;
+}
+
+.admin-kpi-up {
+    color: var(--ci-success-text);
+}
+
+.admin-panel {
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+}
+
+.admin-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.admin-panel .table-responsive {
+    margin-inline: -0.75rem;
+}
+
+.table-admin {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 0;
+}
+
+.table-admin thead th {
+    padding: 0.6rem 1rem;
+    border: 0;
+    background-color: var(--ci-pink-soft);
+    color: var(--ci-text);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.table-admin thead th:first-child {
+    border-radius: 999px 0 0 999px;
+}
+
+.table-admin thead th:last-child {
+    border-radius: 0 999px 999px 0;
+}
+
+.table-admin tbody td {
+    padding: 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--ci-divider);
+    color: var(--ci-text);
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.table-admin tbody tr:last-child td {
+    border-bottom-color: var(--ci-border);
+}
+
+.table-admin th:nth-child(1),
+.table-admin td:nth-child(1) {
+    width: 17%;
+}
+
+.table-admin th:nth-child(2),
+.table-admin td:nth-child(2) {
+    width: 24%;
+}
+
+.table-admin th:nth-child(3),
+.table-admin td:nth-child(3) {
+    width: 21.5%;
+}
+
+.table-admin th:nth-child(4),
+.table-admin td:nth-child(4) {
+    width: 18.5%;
+}
+
+.table-admin th:nth-child(5),
+.table-admin td:nth-child(5) {
+    width: 19%;
+}
+
+.admin-status-verified {
+    color: var(--ci-success-text);
+    font-weight: 500;
+}
+
+.admin-metric-value {
+    font-size: 2.5rem;
+    line-height: 1.1;
+}
+
+.admin-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 15rem;
+    height: 7.5rem;
+    margin-inline: auto;
+}
+
+.admin-chart-col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    max-width: 2.75rem;
+}
+
+.admin-chart-track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+}
+
+.admin-chart-bar {
+    width: 100%;
+    height: 0;
+    border-radius: 0.35rem 0.35rem 0 0;
+    background-color: var(--admin-bar);
+}
+
+.admin-chart-bar.is-current {
+    background-color: var(--ci-accent-strong);
+}
+
+.admin-chart-label {
+    color: var(--ci-muted);
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.admin-tabs {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        display: none;
+    }
+
+    .admin-page .admin-main > .ci-container {
+        padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    .admin-tabs {
+        display: flex;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        background-color: var(--ci-surface);
+        border-bottom: 1px solid var(--ci-border);
+        scrollbar-width: none;
+    }
+
+    .admin-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .admin-tab {
+        flex-shrink: 0;
+        padding: 0.6rem 1rem;
+        border-radius: 999px;
+        color: var(--ci-text);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .admin-tab:hover {
+        color: var(--ci-text);
+        background-color: var(--ci-pink-soft);
+    }
+
+    .admin-tab.active {
+        background-color: var(--ci-accent);
+        font-weight: 600;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-period-form,
+    .admin-period-select {
+        width: 100%;
+    }
+
+    .admin-period-form {
+        margin-top: 0;
+    }
+
+    .admin-page .admin-header .catalog-title {
+        font-size: 2.25rem;
+    }
+
+    .admin-kpi-value {
+        font-size: 2.25rem;
+    }
+
+    .table-admin thead {
+        display: none;
+    }
+
+    .table-admin,
+    .table-admin tbody,
+    .table-admin tr,
+    .table-admin td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-admin tr {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--ci-divider);
+    }
+
+    .table-admin tr:last-child {
+        border-bottom-color: var(--ci-border);
+    }
+
+    .table-admin tbody td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        border: 0;
+        text-align: right;
+    }
+
+    .table-admin tbody td::before {
+        content: attr(data-label);
+        color: var(--ci-muted);
+        font-weight: 500;
+        text-align: left;
+    }
+
+    .table-admin th:nth-child(n),
+    .table-admin td:nth-child(n) {
+        width: 100%;
+    }
+}

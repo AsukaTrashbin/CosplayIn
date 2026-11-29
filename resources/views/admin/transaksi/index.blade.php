@@ -1,9 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Transaksi')
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('admin')
 
 <h1>Transaksi Platform</h1>
 
