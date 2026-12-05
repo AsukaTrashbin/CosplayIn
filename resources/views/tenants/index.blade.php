@@ -68,46 +68,45 @@
             <p class="mb-0 text-muted-ci">Tidak ada tenant yang sesuai dengan pencarianmu.</p>
         </div>
     @else
-        <div class="row g-4">
+        <div class="tenant-grid">
             @foreach ($tenants as $tenant)
-                <div class="col-12 col-md-6 col-xl-4">
-                    <article class="tenant-card">
+                <article class="tenant-card">
 
-                        <div class="d-flex gap-3">
-                            <div class="tenant-card-media">
-                                @if ($tenant->costumes->isNotEmpty())
-                                    <img src="{{ $tenant->costumes->first()->primaryImageUrl() }}" alt="{{ $tenant->store_name }}">
-                                @endif
-                            </div>
-
-                            <div class="flex-grow-1">
-                                <div class="tenant-badge mb-1">Terverifikasi</div>
-                                <a href="{{ route('tenants.show', $tenant) }}" class="tenant-card-title d-block mb-2">
-                                    {{ $tenant->store_name }}
-                                </a>
-                                <div class="tenant-card-meta mb-1">{{ $tenant->city }}</div>
-                                <div class="tenant-card-meta">
-                                    {{ $tenant->costumes_count }} kostum
-                                </div>
-                            </div>
+                    <div class="d-flex gap-3">
+                        <div class="tenant-card-media">
+                            @if ($tenant->costumes->isNotEmpty())
+                                <img src="{{ $tenant->costumes->first()->primaryImageUrl() }}" alt="{{ $tenant->store_name }}">
+                            @endif
                         </div>
 
-                        <div class="tenant-card-footer mt-auto pt-3 mt-4 d-flex justify-content-between align-items-center">
-                            <span class="tenant-card-meta">
-                                @if ($tenant->costumes->isNotEmpty())
-                                    Contoh: {{ $tenant->costumes->take(2)->pluck('character_name')->join(', ') }}
-                                @else
-                                    Belum ada kostum
-                                @endif
-                            </span>
-                            <a href="{{ route('tenants.show', $tenant) }}" class="tenant-card-link">Lihat koleksi &rarr;</a>
+                        <div class="flex-grow-1">
+                            <div class="tenant-badge mb-1">Terverifikasi</div>
+                            <a href="{{ route('tenants.show', $tenant) }}" class="tenant-card-title d-block mb-2">
+                                {{ $tenant->store_name }}
+                            </a>
+                            <div class="tenant-card-meta mb-1">{{ $tenant->city }}</div>
+                            <div class="tenant-card-meta">
+                                {{ $tenant->costumes_count }} kostum
+                            </div>
                         </div>
+                    </div>
 
-                    </article>
-                </div>
+                    <div class="tenant-card-footer mt-auto pt-3 mt-4 d-flex justify-content-between align-items-center">
+                        <span class="tenant-card-meta">
+                            @if ($tenant->costumes->isNotEmpty())
+                                Contoh: {{ $tenant->costumes->take(2)->pluck('character_name')->join(', ') }}
+                            @else
+                                Belum ada kostum
+                            @endif
+                        </span>
+                        <a href="{{ route('tenants.show', $tenant) }}" class="tenant-card-link">Lihat koleksi &rarr;</a>
+                    </div>
+
+                </article>
             @endforeach
         </div>
 
+        
         <div class="d-flex justify-content-center mt-5">
             {{ $tenants->links() }}
         </div>
