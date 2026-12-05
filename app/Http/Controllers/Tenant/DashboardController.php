@@ -41,11 +41,10 @@ class DashboardController extends Controller
             ->where('status', Booking::STATUS_WAITING_CONFIRMATION)
             ->count();
 
-        $recentBookings = Booking::query()
-            ->where('tenant_id', $tenant->id)
+        $recentBookings = $tenant->bookings()
             ->with(['customer', 'costume'])
             ->latest()
-            ->take(8)
+            ->take(5)
             ->get();
 
         return view('tenant.dashboard', [

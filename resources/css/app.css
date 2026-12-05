@@ -1894,11 +1894,12 @@ body {
     font-weight: 700;
     letter-spacing: -0.02em;
 }
+
 /* =========================================================
    Admin dashboard
    ========================================================= */
 .admin-page {
-    --ci-navbar-height: 88px;
+    --ci-navbar-height: 90px;
     --admin-bar: #FFE8BF;
 }
 
@@ -1923,7 +1924,7 @@ body {
     flex: 0 0 272px;
     width: 272px;
     height: calc(100vh - var(--ci-navbar-height));
-    padding: 1.75rem 0 2.5rem;
+    padding: 1.75rem 0 5rem;
     overflow-y: auto;
     background-color: var(--ci-surface);
     border-right: 1px solid var(--ci-border);
@@ -1933,7 +1934,7 @@ body {
 
 .admin-sidebar-heading {
     padding-inline: 2.125rem;
-    margin-bottom: 1.625rem;
+    margin-bottom: 1.3125rem;
     color: var(--ci-text);
     font-size: 0.75rem;
     font-weight: 700;
@@ -1943,7 +1944,7 @@ body {
 .admin-sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0.875rem;
 }
 
 .admin-sidebar-link {
@@ -1973,7 +1974,7 @@ body {
 }
 
 .admin-sidebar-footer hr {
-    margin: 0 -1.125rem 2.75rem 0;
+    margin: 0 0 1.5rem;
 }
 
 .admin-main {
@@ -1992,7 +1993,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
 }
 
 .admin-page .admin-header .catalog-title {
@@ -2022,12 +2023,12 @@ body {
 }
 
 .admin-kpi-row {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 .admin-kpi-card {
     height: 100%;
-    padding: 1.125rem 1.25rem;
+    padding: 1.25rem 1.5rem;
     border-radius: 1rem;
 }
 
@@ -2114,27 +2115,27 @@ body {
 
 .table-admin th:nth-child(1),
 .table-admin td:nth-child(1) {
-    width: 17%;
+    width: 18%;
 }
 
 .table-admin th:nth-child(2),
 .table-admin td:nth-child(2) {
-    width: 24%;
+    width: 22.5%;
 }
 
 .table-admin th:nth-child(3),
 .table-admin td:nth-child(3) {
-    width: 21.5%;
+    width: 20.5%;
 }
 
 .table-admin th:nth-child(4),
 .table-admin td:nth-child(4) {
-    width: 18.5%;
+    width: 17.5%;
 }
 
 .table-admin th:nth-child(5),
 .table-admin td:nth-child(5) {
-    width: 19%;
+    width: 21.5%;
 }
 
 .admin-status-verified {
@@ -2264,6 +2265,10 @@ body {
         font-size: 2.25rem;
     }
 
+    .admin-chart {
+        max-width: none;
+    }
+
     .table-admin thead {
         display: none;
     }
@@ -2306,3 +2311,524 @@ body {
         width: 100%;
     }
 }
+
+/* =========================================================
+   Tenant dashboard
+   ========================================================= */
+.tenant-page {
+    --ci-navbar-height: 90px;
+}
+
+.tenant-page .ci-container {
+    max-width: 1360px;
+}
+
+.tenant-page .navbar-ci {
+    padding-block: 1.25rem;
+}
+
+.tenant-shell {
+    display: flex;
+    align-items: stretch;
+    background-color: var(--ci-bg);
+}
+
+.tenant-sidebar {
+    position: sticky;
+    top: var(--ci-navbar-height);
+    align-self: flex-start;
+    flex: 0 0 272px;
+    width: 272px;
+    height: calc(100vh - var(--ci-navbar-height));
+    padding: 1.75rem 0 2rem;
+    overflow-y: auto;
+    background-color: var(--ci-surface);
+    border: 0;
+    border-right: 1px solid var(--ci-border);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.tenant-sidebar-heading {
+    padding-inline: 1.5rem;
+    color: var(--ci-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.tenant-sidebar-store {
+    padding-inline: 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.tenant-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.tenant-sidebar-link {
+    display: block;
+    margin-inline: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 1rem;
+    color: var(--ci-text);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tenant-sidebar-link:hover {
+    background-color: var(--ci-pink-soft);
+    color: var(--ci-text);
+}
+
+.tenant-sidebar-link.active {
+    background-color: var(--ci-accent);
+    font-weight: 600;
+}
+
+.tenant-sidebar-footer {
+    margin-top: auto;
+    padding: 0 1.5rem;
+}
+
+.tenant-sidebar-footer hr {
+    margin: 0 0 1.5rem;
+}
+
+.tenant-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    background-color: var(--ci-bg);
+}
+
+.tenant-page .tenant-main > .ci-container {
+    max-width: 1360px;
+    padding: 2.5rem 3rem 3rem;
+}
+
+.tenant-tabs {
+    display: none;
+}
+
+.tenant-header {
+    margin-bottom: 1.5rem;
+}
+
+.tenant-cta {
+    padding: 0.875rem 2rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+    .tenant-table {
+        min-width: 860px;
+    }
+
+    .tenant-table th:nth-child(1),
+    .tenant-table td:nth-child(1) {
+        width: 15%;
+    }
+
+    .tenant-table th:nth-child(2),
+    .tenant-table td:nth-child(2) {
+        width: 16%;
+    }
+
+    .tenant-table th:nth-child(3),
+    .tenant-table td:nth-child(3) {
+        width: 18%;
+    }
+
+    .tenant-table th:nth-child(4),
+    .tenant-table td:nth-child(4) {
+        width: 19%;
+    }
+
+    .tenant-table th:nth-child(5),
+    .tenant-table td:nth-child(5) {
+        width: 14%;
+    }
+
+    .tenant-table th:nth-child(6),
+    .tenant-table td:nth-child(6) {
+        width: 10%;
+    }
+
+    .tenant-table th:nth-child(7),
+    .tenant-table td:nth-child(7) {
+        width: 8%;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tenant-sidebar {
+        display: none;
+    }
+
+    .tenant-page .tenant-main > .ci-container {
+        padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    .tenant-tabs {
+        display: flex;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        background-color: var(--ci-surface);
+        border-bottom: 1px solid var(--ci-border);
+        scrollbar-width: none;
+    }
+
+    .tenant-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tenant-tab {
+        flex-shrink: 0;
+        padding: 0.6rem 1rem;
+        border-radius: 999px;
+        color: var(--ci-text);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .tenant-tab:hover {
+        background-color: var(--ci-pink-soft);
+        color: var(--ci-text);
+    }
+
+    .tenant-tab.active {
+        background-color: var(--ci-accent);
+        font-weight: 600;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tenant-cta {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* =========================================================
+   Tenant shared page controls
+   ========================================================= */
+.tenant-filter-form {
+    margin: 0;
+}
+
+.tenant-filter-select {
+    width: auto;
+    min-width: 12rem;
+    padding: 0.75rem 2.75rem 0.75rem 1.5rem;
+    border: 1px solid var(--ci-border);
+    background-color: var(--ci-surface);
+    color: var(--ci-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.tenant-filter-select:focus {
+    border-color: var(--ci-accent-strong);
+    box-shadow: 0 0 0 0.2rem rgba(255, 201, 201, 0.35);
+}
+
+.tenant-search-form {
+    width: 100%;
+    max-width: 22rem;
+}
+
+.tenant-search-form .form-control {
+    padding: 0.6rem 1.25rem;
+    background-color: var(--ci-surface);
+}
+
+.tenant-table-header {
+    flex-wrap: wrap;
+}
+
+.tenant-report-actions {
+    margin-top: 0;
+}
+
+/* =========================================================
+   Tenant pengajuan table (8 kolom)
+   ========================================================= */
+@media (min-width: 768px) {
+    .tenant-pengajuan-table {
+        min-width: 1040px;
+    }
+
+    .tenant-pengajuan-table th:nth-child(n),
+    .tenant-pengajuan-table td:nth-child(n) {
+        width: auto;
+    }
+
+    .tenant-pengajuan-table th:nth-child(1),
+    .tenant-pengajuan-table td:nth-child(1) {
+        width: 13%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(2),
+    .tenant-pengajuan-table td:nth-child(2) {
+        width: 15%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(3),
+    .tenant-pengajuan-table td:nth-child(3) {
+        width: 16%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(4),
+    .tenant-pengajuan-table td:nth-child(4) {
+        width: 16%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(5),
+    .tenant-pengajuan-table td:nth-child(5) {
+        width: 8%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(6),
+    .tenant-pengajuan-table td:nth-child(6) {
+        width: 12%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(7),
+    .tenant-pengajuan-table td:nth-child(7) {
+        width: 12%;
+    }
+
+    .tenant-pengajuan-table th:nth-child(8),
+    .tenant-pengajuan-table td:nth-child(8) {
+        width: 8%;
+    }
+}
+
+/* =========================================================
+   Tenant kategori table (3 kolom)
+   ========================================================= */
+@media (min-width: 768px) {
+    .tenant-kategori-table th:nth-child(n),
+    .tenant-kategori-table td:nth-child(n) {
+        width: auto;
+    }
+
+    .tenant-kategori-table th:nth-child(1),
+    .tenant-kategori-table td:nth-child(1) {
+        width: 55%;
+    }
+
+    .tenant-kategori-table th:nth-child(2),
+    .tenant-kategori-table td:nth-child(2) {
+        width: 25%;
+    }
+
+    .tenant-kategori-table th:nth-child(3),
+    .tenant-kategori-table td:nth-child(3) {
+        width: 20%;
+    }
+}
+
+/* =========================================================
+   Tenant laporan
+   ========================================================= */
+.tenant-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    height: 14rem;
+}
+
+.tenant-chart-col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-width: 0;
+}
+
+.tenant-chart-track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+}
+
+.tenant-chart-bar {
+    width: 100%;
+    max-width: 3.5rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background-color: var(--ci-accent);
+}
+
+.tenant-chart-bar.is-current {
+    background-color: var(--ci-accent-strong);
+}
+
+.tenant-chart-label {
+    color: var(--ci-muted);
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+@media (min-width: 768px) {
+    .tenant-report-table {
+        min-width: 820px;
+    }
+
+    .tenant-report-table th:nth-child(n),
+    .tenant-report-table td:nth-child(n) {
+        width: auto;
+    }
+
+    .tenant-report-table th:nth-child(1),
+    .tenant-report-table td:nth-child(1) {
+        width: 18%;
+    }
+
+    .tenant-report-table th:nth-child(2),
+    .tenant-report-table td:nth-child(2) {
+        width: 20%;
+    }
+
+    .tenant-report-table th:nth-child(3),
+    .tenant-report-table td:nth-child(3) {
+        width: 22%;
+    }
+
+    .tenant-report-table th:nth-child(4),
+    .tenant-report-table td:nth-child(4) {
+        width: 15%;
+    }
+
+    .tenant-report-table th:nth-child(5),
+    .tenant-report-table td:nth-child(5) {
+        width: 13%;
+    }
+
+    .tenant-report-table th:nth-child(6),
+    .tenant-report-table td:nth-child(6) {
+        width: 12%;
+    }
+}
+
+/* =========================================================
+   Tenant jadwal calendar
+   ========================================================= */
+.tenant-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.tenant-calendar-head {
+    padding-bottom: 0.25rem;
+    color: var(--ci-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.tenant-calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    border: 1px solid var(--ci-border);
+    border-radius: 0.75rem;
+    background-color: var(--ci-surface);
+    color: var(--ci-text);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.tenant-calendar-day.is-out {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--ci-muted);
+    opacity: 0.45;
+}
+
+.tenant-calendar-day.is-booked {
+    border-color: var(--ci-accent);
+    background-color: var(--ci-accent);
+}
+
+.tenant-calendar-day.is-return {
+    border: 1px solid var(--ci-accent-strong);
+}
+
+.tenant-calendar-day.is-today {
+    border: 1px solid var(--ci-text);
+    font-weight: 700;
+}
+
+.tenant-legend {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 1px solid var(--ci-border);
+    border-radius: 0.3rem;
+    background-color: var(--ci-surface);
+}
+
+.tenant-legend.is-booked {
+    border-color: var(--ci-accent);
+    background-color: var(--ci-accent);
+}
+
+.tenant-legend.is-return {
+    border: 1px solid var(--ci-accent-strong);
+}
+
+.tenant-legend.is-today {
+    border: 1px solid var(--ci-text);
+}
+
+@media (max-width: 767.98px) {
+    .tenant-filter-form,
+    .tenant-filter-select {
+        width: 100%;
+    }
+
+    .tenant-search-form {
+        width: 100%;
+        max-width: none;
+    }
+
+    .tenant-report-actions {
+        width: 100%;
+    }
+
+    .tenant-report-actions .tenant-filter-form {
+        flex: 1 1 auto;
+    }
+
+    .tenant-chart {
+        gap: 0.5rem;
+        height: 10rem;
+    }
+
+    .tenant-calendar {
+        gap: 0.35rem;
+    }
+
+    .tenant-calendar-day {
+        min-height: 2.5rem;
+        font-size: 0.85rem;
+    }
+}
+

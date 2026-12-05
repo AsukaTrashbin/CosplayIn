@@ -1,52 +1,72 @@
-@extends('layouts.app')
+@extends('layouts.tenant')
 
 @section('title', 'Kategori Kostum')
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('tenant')
+<header class="admin-header tenant-header">
+    <div>
+        <p class="hero-eyebrow mb-3">KATEGORI KOSTUM</p>
+        <h1 class="catalog-title mb-3">Kategori kostum</h1>
+        <p class="text-muted-ci mb-0">Atur kategori untuk mengelompokkan kostum tokomu.</p>
+    </div>
 
-<h1>Kategori Kostum</h1>
+    <a href="{{ route('tenant.categories.create') }}" class="btn btn-primary rounded-pill tenant-cta">
+        Tambah kategori
+    </a>
+</header>
 
-<p><a href="{{ route('tenant.categories.create') }}">Tambah kategori baru</a></p>
+<section class="search-card p-4 p-lg-5">
+    <div class="admin-panel-header">
+        <h2 class="section-title fs-4 mb-0">Daftar kategori</h2>
+    </div>
 
-<p>Kategori global (tanpa label tenant) hanya dapat diubah oleh admin. Kategori buatan tenant hanya dapat diubah oleh tenant tersebut.</p>
+    @if ($categories->isEmpty())
+        <div class="catalog-empty-state p-5 text-center text-muted-ci">Belum ada kategori.</div>
+    @else
+        <div class="table-responsive">
+            <table class="table-admin tenant-kategori-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Nama</th>
+                        <th scope="col">Jumlah kostum</th>
+                        <th scope="col">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($categories as $category)
+                        <tr>
+                            <td data-label="Nama">
+                                {{ $category->name }}
+                                @if ($category->tenant_id === null)
+                                    <span class="text-muted-ci small">&middot; Global</span>
+                                @endif
+                            </td>
+                            <td data-label="Jumlah kostum">{{ $category->costumes_count }}</td>
+                            <td data-label="Aksi">
+                                @if ($category->tenant_id !== null)
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <a href="{{ route('tenant.categories.edit', $category) }}" class="link-arrow">Edit</a>
 
-@if ($categories->isEmpty())
-    <p>Belum ada kategori.</p>
-@else
-    <table>
-        <caption>Kategori global dan kategori milik toko Anda</caption>
-        <thead>
-            <tr>
-                <th scope="col">Nama</th>
-                <th scope="col">Jenis</th>
-                <th scope="col">Jumlah kostum</th>
-                <th scope="col">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($categories as $category)
-                <tr>
-                    <td>{{ $category->name }}</td>
-                    <td>{{ $category->tenant_id === null ? 'Global' : 'Milik toko' }}</td>
-                    <td>{{ $category->costumes_count }}</td>
-                    <td>
-                        @if ($category->tenant_id === auth()->user()->tenant->id)
-                            <a href="{{ route('tenant.categories.edit', $category) }}">Edit</a>
-                            <form method="POST" action="{{ route('tenant.categories.destroy', $category) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit">Hapus</button>
-                            </form>
-                        @else
-                            Tidak dapat diubah
-                        @endif
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+                                        <form method="POST" action="{{ route('tenant.categories.destroy', $category) }}"
+                                              onsubmit="return confirm('Hapus kategori ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-secondary rounded-pill btn-sm">Hapus</button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <span class="text-muted-ci small">Dikelola admin</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-    {{ $categories->links() }}
-@endif
+        <div class="d-flex justify-content-center mt-5">
+            {{ $categories->links() }}
+        </div>
+    @endif
+</section>
 @endsection

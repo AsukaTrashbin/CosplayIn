@@ -21,7 +21,7 @@ class CategoryController extends Controller
             })
             ->withCount('costumes')
             ->orderBy('name')
-            ->paginate(20);
+            ->paginate(15);
 
         return view('tenant.kategori.index', compact('categories'));
     }

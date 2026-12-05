@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -89,6 +90,11 @@ class Costume extends Model
     public function images(): HasMany
     {
         return $this->hasMany(CostumeImage::class);
+    }
+
+    public function primaryImage(): HasOne
+    {
+        return $this->hasOne(CostumeImage::class)->oldestOfMany();
     }
 
     public function sizes(): HasMany
@@ -203,11 +209,52 @@ class Costume extends Model
 
     public function primaryImageUrl(): string
     {
+        if ($this->relationLoaded('primaryImage')) {
+            return self::imageUrl($this->primaryImage?->path);
+        }
+
         $path = $this->relationLoaded('images')
             ? $this->images->first()?->path
             : $this->images()->value('path');
 
         return self::imageUrl($path);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function availableSizes(): array
+    {
+        if (! $this->relationLoaded('sizes')) {
+            $this->load('sizes');
+        }
+
+        $available = $this->sizes
+            ->filter(fn (CostumeSize $size) => $size->stock > 0)
+            ->pluck('size')
+            ->all();
+
+        return array_values(array_intersect(self::SIZES, $available));
+    }
+
+    public function sizeRangeLabel(): string
+    {
+        $sizes = $this->availableSizes();
+
+        if ($sizes === []) {
+            return 'Stok habis';
+        }
+
+        if (count($sizes) === 1) {
+            return 'Ukuran '.$sizes[0];
+        }
+
+        return $sizes[0].' - '.$sizes[count($sizes) - 1];
+    }
+
+    public function totalStock(): int
+    {
+        return (int) $this->sizes->sum('stock');
     }
 
     public static function imageUrl(?string $path): string

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookingFilterRequest;
 use App\Models\Booking;
+use App\Services\AvailabilityService;
 use App\Services\NotificationService;
 use App\Services\PaymentService;
 use Illuminate\Contracts\View\View;
@@ -21,37 +22,67 @@ class OrderController extends Controller
 
         $bookings = Booking::query()
             ->where('tenant_id', $tenant->id)
-            ->with(['customer', 'costume.images', 'latestPayment', 'returnItem'])
+            ->with(['user', 'costume'])
             ->when($filters['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
             ->when($filters['q'] ?? null, function ($query, string $keyword) {
                 $query->where(function ($inner) use ($keyword) {
                     $inner->where('booking_code', 'like', '%'.$keyword.'%')
-                        ->orWhere('booker_name', 'like', '%'.$keyword.'%');
+                        ->orWhere('booker_name', 'like', '%'.$keyword.'%')
+                        ->orWhereHas('user', fn ($user) => $user->where('name', 'like', '%'.$keyword.'%'));
                 });
             })
-            ->latest()
+            ->orderByDesc('rental_date')
             ->paginate(15)
             ->withQueryString();
 
-        return view('tenant.pesanan.index', compact('bookings', 'filters'));
+        $base = Booking::query()->where('tenant_id', $tenant->id);
+
+        $counts = [
+            'waiting_payment' => (clone $base)->where('status', Booking::STATUS_WAITING_PAYMENT)->count(),
+            'rented' => (clone $base)->where('status', Booking::STATUS_RENTED)->count(),
+            'due_return' => (clone $base)
+                ->where('status', Booking::STATUS_RENTED)
+                ->whereDate('return_date', '<=', now()->toDateString())
+                ->count(),
+            'completed' => (clone $base)->where('status', Booking::STATUS_COMPLETED)->count(),
+        ];
+
+        return view('tenant.pesanan.index', [
+            'bookings' => $bookings,
+            'filters' => $filters,
+            'counts' => $counts,
+            'statusOptions' => Booking::statusOptions(),
+        ]);
     }
 
     public function show(Booking $booking, PaymentService $paymentService): View
     {
-        $this->authorize('manage', $booking);
+        $this->authorize('view', $booking);
 
         $booking->load([
-            'customer',
+            'user',
             'costume.images',
-            'payments',
+            'statusHistory',
             'returnItem',
-            'reviews.reviewer',
         ]);
 
-        $canReview = $booking->canBeReviewedBy(request()->user());
-        $reviewTarget = $booking->reviewTargetFor(request()->user());
+        $isCancelled = in_array($booking->status, [
+            Booking::STATUS_REJECTED,
+            Booking::STATUS_FAILED,
+        ], true);
 
-        return view('tenant.pesanan.show', compact('booking', 'canReview', 'reviewTarget'));
+        $currentStep = match ($booking->status) {
+            Booking::STATUS_WAITING_CONFIRMATION => 1,
+            Booking::STATUS_WAITING_PAYMENT, Booking::STATUS_FAILED => 3,
+            Booking::STATUS_PAID,
+            Booking::STATUS_READY_TO_PROCESS,
+            Booking::STATUS_RENTED => 4,
+            Booking::STATUS_RETURNED,
+            Booking::STATUS_COMPLETED => 5,
+            default => 1,
+        };
+
+        return view('tenant.pesanan.show', compact('booking', 'currentStep', 'isCancelled'));
     }
 
     public function markReady(Booking $booking, NotificationService $notifications): RedirectResponse
@@ -106,5 +137,36 @@ class OrderController extends Controller
         );
 
         return back()->with('success', 'Pesanan ditandai sedang disewa.');
+    }
+
+    public function markReturned(
+        Booking $booking,
+        AvailabilityService $availability,
+        NotificationService $notifications
+    ): RedirectResponse {
+        $this->authorize('manage', $booking);
+
+        DB::transaction(function () use ($booking, $availability) {
+            $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if (! in_array($locked->status, [Booking::STATUS_PAID, Booking::STATUS_RENTED], true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'Pesanan ini belum dapat ditandai sudah dikembalikan.',
+                ]);
+            }
+
+            $locked->update(['status' => Booking::STATUS_COMPLETED]);
+            $availability->releaseForBooking($locked);
+        });
+
+        $booking->refresh()->loadMissing(['customer']);
+        $notifications->send(
+            $booking->customer,
+            'Kostum Sudah Dikembalikan',
+            "Tenant menandai pesanan {$booking->booking_code} sudah dikembalikan. Terima kasih sudah menyewa.",
+            route('orders.show', $booking)
+        );
+
+        return back()->with('success', 'Pesanan ditandai sudah dikembalikan.');
     }
 }

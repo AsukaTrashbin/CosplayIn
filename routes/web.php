@@ -49,6 +49,7 @@ Route::get('/katalog/{costume}/ketersediaan', [CatalogController::class, 'availa
 
 Route::get('/tenants', [PublicTenantController::class, 'index'])->name('tenants.index');
 Route::get('/tenants/{tenant}', [PublicTenantController::class, 'show'])->name('tenants.show');
+Route::get('/toko/{tenant}', [PublicTenantController::class, 'show'])->name('tenant.show');
 
 Route::get('/syarat-ketentuan', [PageController::class, 'terms'])->name('pages.terms');
 Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('pages.privacy');
@@ -157,12 +158,14 @@ Route::prefix('tenant')->middleware(['auth', 'verified', 'role:tenant', 'tenant.
     Route::get('/pesanan/{booking}', [TenantOrderController::class, 'show'])->name('tenant.orders.show');
     Route::post('/pesanan/{booking}/siap-diproses', [TenantOrderController::class, 'markReady'])->name('tenant.orders.ready');
     Route::post('/pesanan/{booking}/sedang-disewa', [TenantOrderController::class, 'markRented'])->name('tenant.orders.rented');
+    Route::post('/pesanan/{booking}/dikembalikan', [TenantOrderController::class, 'markReturned'])->name('tenant.orders.returned');
 
     Route::post('/pengembalian/{booking}/verifikasi', [TenantReturnController::class, 'verify'])->name('tenant.returns.verify');
 
     Route::get('/laporan', [TenantReportController::class, 'index'])->name('tenant.reports');
+    Route::get('/laporan/unduh', [TenantReportController::class, 'export'])->name('tenant.reports.export');
 
-    Route::get('/profil', [TenantProfileController::class, 'edit'])->name('tenant.profile.edit');
+    Route::get('/profil', [TenantProfileController::class, 'show'])->name('tenant.profile.edit');
     Route::put('/profil', [TenantProfileController::class, 'update'])->name('tenant.profile.update');
 
     Route::get('/ktp/{booking}', [KtpController::class, 'show'])->name('tenant.ktp.show');

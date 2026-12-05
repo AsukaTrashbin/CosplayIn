@@ -9,7 +9,7 @@
 
 <header class="admin-header">
     <div>
-        <p class="hero-eyebrow mb-2">DASHBOARD ADMIN</p>
+        <p class="hero-eyebrow mb-3">DASHBOARD ADMIN</p>
         <h1 class="catalog-title mb-3">Overview platform</h1>
         <p class="text-muted-ci mb-0">Ringkasan aktivitas COSPLAYIN hari ini.</p>
     </div>

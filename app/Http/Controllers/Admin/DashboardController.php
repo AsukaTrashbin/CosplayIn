@@ -107,7 +107,7 @@ class DashboardController extends Controller
                 ->sum('amount');
 
             return [
-                'label' => $month->copy()->locale('id')->translatedFormat('M'),
+                'label' => str_replace('Agt', 'Agu', $month->copy()->locale('id')->translatedFormat('M')),
                 'value' => (int) round($monthRevenue * ($commissionPercent / 100)),
             ];
         });

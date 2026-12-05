@@ -17,13 +17,29 @@ class CostumeController extends Controller
 {
     public function index(Request $request): View
     {
+        $filters = $request->only(['q', 'status']);
+
         $costumes = $request->user()->tenant
             ->costumes()
-            ->with(['category', 'sizes', 'images'])
+            ->with(['primaryImage', 'category', 'sizes'])
+            ->when($filters['q'] ?? null, function ($query, string $keyword) {
+                $query->where(function ($inner) use ($keyword) {
+                    $inner->where('character_name', 'like', '%'.$keyword.'%')
+                        ->orWhere('description', 'like', '%'.$keyword.'%');
+                });
+            })
+            ->when(($filters['status'] ?? null) === 'tersedia', fn ($query) => $query->where('is_active', true))
+            ->when(($filters['status'] ?? null) === 'tidak_tersedia', fn ($query) => $query->where('is_active', false))
             ->latest()
-            ->paginate(10);
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('tenant.kostum.index', compact('costumes'));
+        $statusOptions = [
+            'tersedia' => 'Tersedia',
+            'tidak_tersedia' => 'Tidak tersedia',
+        ];
+
+        return view('tenant.kostum.index', compact('costumes', 'filters', 'statusOptions'));
     }
 
     public function create(): View
@@ -70,7 +86,7 @@ class CostumeController extends Controller
     {
         $this->authorize('update', $costume);
 
-        $costume->load(['sizes', 'images']);
+        $costume->load(['sizes', 'images', 'category']);
 
         return view('tenant.kostum.edit', [
             'costume' => $costume,

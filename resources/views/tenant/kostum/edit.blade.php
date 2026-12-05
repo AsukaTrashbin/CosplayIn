@@ -1,32 +1,18 @@
-@extends('layouts.app')
+@extends('layouts.tenant')
 
 @section('title', 'Edit Kostum')
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('tenant')
+<a href="{{ route('tenant.costumes.index') }}" class="link-arrow d-inline-block mb-4">&larr; Kembali ke daftar kostum</a>
 
-<h1>Edit Kostum: {{ $costume->character_name }}</h1>
-
-<p><a href="{{ route('tenant.costumes.index') }}">&laquo; Kembali ke daftar kostum</a></p>
+<header class="tenant-header">
+    <p class="hero-eyebrow mb-3">KOSTUM SAYA</p>
+    <h1 class="catalog-title mb-3">Edit kostum</h1>
+</header>
 
 <form method="POST" action="{{ route('tenant.costumes.update', $costume) }}" enctype="multipart/form-data">
     @csrf
     @method('PUT')
-
     @include('tenant.kostum._form')
-
-    <p><button type="submit">Perbarui Kostum</button></p>
 </form>
-
-@if ($costume->images->isNotEmpty())
-    <section>
-        <h2>Foto Saat Ini</h2>
-        <p>Centang foto yang ingin dihapus pada formulir di atas, lalu simpan perubahan.</p>
-        <ul>
-            @foreach ($costume->images as $image)
-                <li><img src="{{ $image->url() }}" alt="Foto kostum {{ $costume->character_name }}" width="200" height="150"></li>
-            @endforeach
-        </ul>
-    </section>
-@endif
 @endsection

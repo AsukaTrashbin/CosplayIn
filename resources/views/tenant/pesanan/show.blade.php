@@ -1,282 +1,152 @@
-@extends('layouts.app')
+@extends('layouts.tenant')
 
 @section('title', 'Detail Pesanan '.$booking->booking_code)
 
-@if ($booking->isActive())
-    @push('head')
-        <meta http-equiv="refresh" content="30">
-    @endpush
-@endif
+@section('tenant')
+@php
+    $costume = $booking->costume;
+    $imageUrl = $costume?->primaryImageUrl();
+    $hasImage = $imageUrl && ! str_contains($imageUrl, 'placeholder.svg');
+@endphp
 
-@section('content')
-@include('partials.dashboard-nav')
+<a href="{{ route('tenant.orders.index') }}" class="link-arrow d-inline-block mb-4">&larr; Kembali ke daftar pesanan</a>
 
-<h1>Pesanan {{ $booking->booking_code }}</h1>
-<p>Status: <strong>{{ $booking->statusLabel() }}</strong></p>
+<header class="tenant-header">
+    <p class="hero-eyebrow mb-3">DETAIL PESANAN</p>
+    <h1 class="catalog-title mb-3">#{{ $booking->booking_code }}</h1>
 
-<p><a href="{{ route('tenant.orders.index') }}">&laquo; Kembali ke daftar pesanan</a></p>
-
-<section>
-    <h2>Informasi Customer</h2>
-    <table>
-        <tbody>
-            <tr>
-                <th scope="row">Nama customer</th>
-                <td>{{ $booking->customer->name }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Email</th>
-                <td>{{ $booking->customer->email }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Nama penyewa (KTP)</th>
-                <td>{{ $booking->booker_name }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Nomor identitas</th>
-                <td>{{ $booking->identity_number }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Telepon</th>
-                <td>{{ $booking->phone }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Alamat</th>
-                <td>{{ $booking->address }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Foto KTP</th>
-                <td><a href="{{ route('tenant.ktp.show', $booking) }}">Lihat KTP (akses terbatas)</a></td>
-            </tr>
-        </tbody>
-    </table>
-</section>
-
-<section>
-    <h2>Detail Kostum dan Sewa</h2>
-    <img src="{{ $booking->costume->primaryImageUrl() }}" alt="Foto kostum {{ $booking->costume->character_name }}" width="300" height="200">
-    <p>Kostum: {{ $booking->costume->character_name }}</p>
-    <p>Ukuran: {{ $booking->size }}</p>
-    <p>Tanggal sewa: {{ tanggal_indonesia($booking->rental_date) }}</p>
-    <p>Tanggal kembali: {{ tanggal_indonesia($booking->return_date) }}</p>
-    <p>Durasi: {{ $booking->duration_days }} hari</p>
-    <p>Metode pengiriman: {{ $booking->shipping_method === 'courier' ? 'Kurir / Ekspedisi' : 'COD / Langsung' }}</p>
-</section>
-
-<section>
-    <h2>Rincian Biaya</h2>
-    <table>
-        <tbody>
-            <tr>
-                <th scope="row">Biaya sewa</th>
-                <td>{{ rupiah($booking->rental_price) }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Deposit</th>
-                <td>{{ rupiah($booking->deposit) }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Biaya pengiriman</th>
-                <td>{{ rupiah($booking->shipping_fee) }}</td>
-            </tr>
-            <tr>
-                <th scope="row">Total</th>
-                <td><strong>{{ rupiah($booking->total) }}</strong></td>
-            </tr>
-        </tbody>
-    </table>
-</section>
-
-<section>
-    <h2>Pembayaran</h2>
-    @if ($booking->payments->isEmpty())
-        <p>Belum ada transaksi pembayaran.</p>
+    @if ($isCancelled)
+        <p class="text-muted-ci mb-0">Pesanan ini {{ strtolower($booking->statusLabel()) }}.</p>
     @else
-        <ul>
-            @foreach ($booking->payments as $payment)
-                <li>
-                    {{ $payment->external_id ?? '-' }} -
-                    {{ $payment->methodLabel() }} -
-                    {{ rupiah($payment->amount) }} -
-                    {{ $payment->statusLabel() }}
-                    @if ($payment->paid_at)
-                        ({{ $payment->paid_at->format('d/m/Y H:i') }})
+        <div class="booking-steps mb-0">
+            <span class="{{ $currentStep === 1 ? 'step-active' : '' }}">1 Pengajuan</span>
+            <span class="step-line"></span>
+            <span class="{{ $currentStep === 2 ? 'step-active' : '' }}">2 Persetujuan tenant</span>
+            <span class="step-line"></span>
+            <span class="{{ $currentStep === 3 ? 'step-active' : '' }}">3 Pembayaran</span>
+            <span class="step-line"></span>
+            <span class="{{ $currentStep === 4 ? 'step-active' : '' }}">4 Disewa</span>
+            <span class="step-line"></span>
+            <span class="{{ $currentStep === 5 ? 'step-active' : '' }}">5 Selesai</span>
+        </div>
+    @endif
+</header>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <section class="search-card p-4 p-lg-5">
+            <h2 class="section-title fs-4 mb-4">Detail penyewaan</h2>
+
+            <div class="booking-summary-row">
+                <span class="label">Customer</span>
+                <span class="value">{{ $booking->user?->name ?? '-' }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Telepon</span>
+                <span class="value">{{ $booking->phone }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Alamat</span>
+                <span class="value text-end">{{ $booking->address }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Tanggal sewa</span>
+                <span class="value">{{ tanggal_indonesia($booking->rental_date) }} - {{ tanggal_indonesia($booking->return_date) }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Durasi</span>
+                <span class="value">{{ $booking->duration_days }} hari</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Ukuran</span>
+                <span class="value">{{ $booking->size }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Metode pengiriman</span>
+                <span class="value">{{ $booking->shipping_method === 'courier' ? 'Kurir / Ekspedisi' : 'COD / Langsung' }}</span>
+            </div>
+
+            <hr class="sidebar-divider my-4">
+
+            <h3 class="section-title fs-5 mb-3">Dokumen</h3>
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <span class="text-muted-ci">Kartu identitas (KTP)</span>
+                @if ($booking->ktp_path)
+                    <span class="badge-available">Sudah diunggah</span>
+                @else
+                    <span class="badge-unavailable">Belum diunggah</span>
+                @endif
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="search-card p-4 p-lg-5">
+            <h2 class="section-title fs-4 mb-4">Ringkasan pesanan</h2>
+
+            <div class="d-flex gap-3 mb-4">
+                <div class="booking-summary-media">
+                    @if ($hasImage)
+                        <img src="{{ $imageUrl }}" alt="Foto kostum {{ $costume->character_name }}" style="object-fit: cover;">
                     @endif
-                </li>
-            @endforeach
-        </ul>
-    @endif
-</section>
+                </div>
+                <div>
+                    <p class="fw-semibold mb-1">{{ $costume?->character_name ?? '-' }}</p>
+                    <p class="text-muted-ci small mb-0">{{ $costume?->category?->name ?? 'Tanpa kategori' }}</p>
+                    <p class="text-muted-ci small mb-0">Ukuran {{ $booking->size }}</p>
+                </div>
+            </div>
 
-<section>
-    <h2>Tindakan Tenant</h2>
-    <ul>
-        @if ($booking->status === App\Models\Booking::STATUS_WAITING_CONFIRMATION)
-            <li>
-                <form method="POST" action="{{ route('tenant.bookings.approve', $booking) }}">
+            <div class="booking-summary-row">
+                <span class="label">Harga sewa</span>
+                <span class="value">{{ rupiah($booking->rental_price) }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Deposit (dikembalikan)</span>
+                <span class="value">{{ rupiah($booking->deposit) }}</span>
+            </div>
+            <div class="booking-summary-row">
+                <span class="label">Ongkir</span>
+                <span class="value">{{ rupiah($booking->shipping_fee) }}</span>
+            </div>
+
+            <hr class="sidebar-divider my-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Total</span>
+                <span class="pay-total">{{ rupiah($booking->total) }}</span>
+            </div>
+
+            @if (in_array($booking->status, [\App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_RENTED], true))
+                <form method="POST" action="{{ route('tenant.orders.returned', $booking) }}" class="mt-4"
+                      onsubmit="return confirm('Tandai pesanan ini sudah dikembalikan?')">
                     @csrf
-                    <button type="submit">Setujui Pengajuan</button>
+                    <button type="submit" class="btn btn-primary rounded-pill w-100">Tandai sudah dikembalikan</button>
                 </form>
-            </li>
-            <li>
-                <form method="POST" action="{{ route('tenant.bookings.reject', $booking) }}">
-                    @csrf
-                    <p>
-                        <label for="alasan_penolakan">Alasan penolakan</label>
-                        <input id="alasan_penolakan" name="alasan_penolakan" type="text" required>
-                    </p>
-                    <button type="submit">Tolak Pengajuan</button>
-                </form>
-            </li>
-        @endif
+            @endif
+        </section>
+    </div>
+</div>
 
-        @if ($booking->status === App\Models\Booking::STATUS_PAID)
-            <li>
-                <form method="POST" action="{{ route('tenant.orders.ready', $booking) }}">
-                    @csrf
-                    <button type="submit">Tandai Siap Diproses / Sedang Disiapkan</button>
-                </form>
-            </li>
-        @endif
+<section class="search-card p-4 p-lg-5 mt-4">
+    <h2 class="section-title fs-4 mb-4">Riwayat status</h2>
 
-        @if (in_array($booking->status, [App\Models\Booking::STATUS_PAID, App\Models\Booking::STATUS_READY_TO_PROCESS], true))
-            <li>
-                <form method="POST" action="{{ route('tenant.orders.rented', $booking) }}">
-                    @csrf
-                    <button type="submit">Tandai Sedang Disewa</button>
-                </form>
-            </li>
-        @endif
-    </ul>
-</section>
-
-@if ($booking->status === App\Models\Booking::STATUS_RETURNED && $booking->returnItem)
-    <section>
-        <h2>Verifikasi Pengembalian</h2>
-
-        <table>
-            <caption>Data pengembalian dari customer</caption>
-            <tbody>
-                <tr>
-                    <th scope="row">Metode</th>
-                    <td>{{ $booking->returnItem->methodLabel() }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">Nomor resi</th>
-                    <td>{{ $booking->returnItem->tracking_number ?: '-' }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">Lokasi COD</th>
-                    <td>{{ $booking->returnItem->cod_location ?: '-' }}</td>
-                </tr>
-                <tr>
-                    <th scope="row">Waktu COD</th>
-                    <td>{{ $booking->returnItem->cod_time ?: '-' }}</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <p>
-            Denda keterlambatan dihitung otomatis dari tarif {{ rupiah(config('cosplayin.late_fee.per_day')) }} per hari
-            dengan maksimum {{ rupiah(config('cosplayin.late_fee.max')) }}.
-            Klaim kerusakan/kehilangan dipotong dari deposit {{ rupiah($booking->deposit) }}.
-        </p>
-
-        <form method="POST" action="{{ route('tenant.returns.verify', $booking) }}">
-            @csrf
-
-            <p>
-                <label for="tanggal_kembali_aktual">Tanggal kembali aktual</label>
-                <input id="tanggal_kembali_aktual" name="tanggal_kembali_aktual" type="date" max="{{ now()->toDateString() }}" value="{{ old('tanggal_kembali_aktual', now()->toDateString()) }}" required>
-            </p>
-
-            <fieldset>
-                <legend>Kondisi Kostum</legend>
-
-                <p>
-                    <input id="kondisi_good" name="kondisi" type="radio" value="good" @checked(old('kondisi', 'good') === 'good') required>
-                    <label for="kondisi_good">Baik dan lengkap (deposit dikembalikan penuh)</label>
-                </p>
-                <p>
-                    <input id="kondisi_damaged" name="kondisi" type="radio" value="damaged_lost" @checked(old('kondisi') === 'damaged_lost')>
-                    <label for="kondisi_damaged">Rusak atau hilang</label>
-                </p>
-            </fieldset>
-
-            <p>
-                <label for="klaim_kerusakan">Nominal klaim kerusakan/kehilangan (wajib jika rusak/hilang)</label>
-                <input id="klaim_kerusakan" name="klaim_kerusakan" type="number" min="0" step="1" value="{{ old('klaim_kerusakan', 0) }}">
-            </p>
-
-            <p>
-                <label for="catatan_tenant">Catatan tenant</label>
-                <textarea id="catatan_tenant" name="catatan_tenant" rows="3">{{ old('catatan_tenant') }}</textarea>
-            </p>
-
-            <p><button type="submit">Verifikasi Pengembalian</button></p>
-        </form>
-    </section>
-@endif
-
-@if ($booking->returnItem)
-    <section>
-        <h2>Hasil Verifikasi Pengembalian</h2>
-        <dl>
-            <dt>Kondisi</dt>
-            <dd>{{ $booking->returnItem->condition ? $booking->returnItem->conditionLabel() : 'Belum diverifikasi' }}</dd>
-            <dt>Hari terlambat</dt>
-            <dd>{{ $booking->returnItem->days_late }}</dd>
-            <dt>Denda keterlambatan</dt>
-            <dd>{{ rupiah($booking->returnItem->late_fee) }}</dd>
-            <dt>Klaim kerusakan</dt>
-            <dd>{{ rupiah($booking->returnItem->damage_claim) }}</dd>
-            <dt>Deposit dipotong</dt>
-            <dd>{{ rupiah($booking->returnItem->deposit_deduction) }}</dd>
-            <dt>Deposit dikembalikan</dt>
-            <dd>{{ rupiah($booking->returnItem->deposit_refunded) }}</dd>
-        </dl>
-    </section>
-@endif
-
-<section>
-    <h2>Ulasan</h2>
-
-    @if ($canReview)
-        <form method="POST" action="{{ route('tenant.reviews.store', $booking) }}">
-            @csrf
-
-            <p>
-                <label for="rating">Rating customer (1-5)</label>
-                <select id="rating" name="rating" required>
-                    @for ($i = 1; $i <= 5; $i++)
-                        <option value="{{ $i }}" @selected(old('rating') == $i)>{{ $i }}</option>
-                    @endfor
-                </select>
-            </p>
-
-            <p>
-                <label for="comment">Komentar</label>
-                <textarea id="comment" name="comment" rows="4">{{ old('comment') }}</textarea>
-            </p>
-
-            <p><button type="submit">Kirim Ulasan</button></p>
-        </form>
-    @elseif ($booking->status === App\Models\Booking::STATUS_COMPLETED)
-        <p>Ulasan sudah dikirim atau tidak tersedia.</p>
+    @if ($booking->statusHistory->isEmpty())
+        <p class="text-muted-ci mb-0">Belum ada riwayat status.</p>
     @else
-        <p>Ulasan dapat diberikan setelah pesanan selesai.</p>
-    @endif
-
-    @if ($booking->reviews->isNotEmpty())
-        <ul>
-            @foreach ($booking->reviews as $review)
-                <li>
-                    <p><strong>{{ $review->reviewer?->name ?? 'Pengguna' }}</strong> - {{ $review->target === 'tenant' ? 'untuk tenant' : 'untuk customer' }}</p>
-                    <p>Rating {{ $review->rating }}/5</p>
-                    <p>{{ $review->comment ?: 'Tanpa komentar.' }}</p>
-                </li>
-            @endforeach
-        </ul>
+        @foreach ($booking->statusHistory as $history)
+            <div class="booking-summary-row">
+                <span class="label">{{ $history->created_at->translatedFormat('d M Y, H:i') }}</span>
+                <span class="value text-end">
+                    {{ $history->statusLabel() }}
+                    @if ($history->note)
+                        <span class="d-block booking-hint">{{ $history->note }}</span>
+                    @endif
+                </span>
+            </div>
+        @endforeach
     @endif
 </section>
+
+<p class="detail-small-note mt-4 mb-0">Butuh bantuan? Hubungi pusat bantuan.</p>
 @endsection

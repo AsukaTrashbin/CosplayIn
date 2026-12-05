@@ -86,9 +86,32 @@ class Booking extends Model
                 $booking->booking_code = 'CPI-'.now()->format('ymd').'-'.strtoupper(Str::random(6));
             }
         });
+
+        static::created(function (Booking $booking) {
+            $booking->statusHistory()->create([
+                'status' => $booking->status,
+                'note' => 'Pesanan dibuat.',
+            ]);
+        });
+
+        static::updated(function (Booking $booking) {
+            if ($booking->wasChanged('status')) {
+                $booking->statusHistory()->create([
+                    'status' => $booking->status,
+                ]);
+            }
+        });
     }
 
     public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'customer_id');
+    }
+
+    /**
+     * Alias untuk customer agar tampilan tenant dapat memakai $booking->user.
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
@@ -118,6 +141,11 @@ class Booking extends Model
         return $this->hasMany(Review::class);
     }
 
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(BookingStatusHistory::class)->latest();
+    }
+
     public function latestPayment(): HasOne
     {
         return $this->hasOne(Payment::class)->latestOfMany();
@@ -125,7 +153,12 @@ class Booking extends Model
 
     public function statusLabel(): string
     {
-        return match ($this->status) {
+        return self::statusLabelFor($this->status);
+    }
+
+    public static function statusLabelFor(?string $status): string
+    {
+        return match ($status) {
             self::STATUS_WAITING_CONFIRMATION => 'Menunggu Konfirmasi Tenant',
             self::STATUS_REJECTED => 'Ditolak',
             self::STATUS_WAITING_PAYMENT => 'Menunggu Pembayaran',
@@ -135,8 +168,22 @@ class Booking extends Model
             self::STATUS_RENTED => 'Sedang Disewa',
             self::STATUS_RETURNED => 'Menunggu Verifikasi Pengembalian',
             self::STATUS_COMPLETED => 'Selesai',
-            default => $this->status,
+            default => (string) $status,
         };
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function statusOptions(): array
+    {
+        $options = [];
+
+        foreach (self::STATUSES as $status) {
+            $options[$status] = self::statusLabelFor($status);
+        }
+
+        return $options;
     }
 
     public function paymentStatusLabel(): string

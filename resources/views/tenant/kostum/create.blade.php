@@ -1,19 +1,17 @@
-@extends('layouts.app')
+@extends('layouts.tenant')
 
 @section('title', 'Tambah Kostum')
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('tenant')
+<a href="{{ route('tenant.costumes.index') }}" class="link-arrow d-inline-block mb-4">&larr; Kembali ke daftar kostum</a>
 
-<h1>Tambah Kostum</h1>
-
-<p><a href="{{ route('tenant.costumes.index') }}">&laquo; Kembali ke daftar kostum</a></p>
+<header class="tenant-header">
+    <p class="hero-eyebrow mb-3">KOSTUM SAYA</p>
+    <h1 class="catalog-title mb-3">Tambah kostum baru</h1>
+</header>
 
 <form method="POST" action="{{ route('tenant.costumes.store') }}" enctype="multipart/form-data">
     @csrf
-
     @include('tenant.kostum._form')
-
-    <p><button type="submit">Simpan Kostum</button></p>
 </form>
 @endsection

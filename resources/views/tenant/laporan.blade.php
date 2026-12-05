@@ -1,83 +1,127 @@
-@extends('layouts.app')
+@extends('layouts.tenant')
 
 @section('title', 'Laporan Pendapatan')
 
-@section('content')
-@include('partials.dashboard-nav')
+@section('tenant')
+<header class="admin-header tenant-header">
+    <div>
+        <p class="hero-eyebrow mb-3">LAPORAN PENDAPATAN</p>
+        <h1 class="catalog-title mb-3">Laporan pendapatan</h1>
+        <p class="text-muted-ci mb-0">Pantau pendapatan dan pesanan selesai tokomu.</p>
+    </div>
 
-<h1>Laporan Pendapatan Tenant</h1>
+    <div class="d-flex flex-wrap gap-2 align-items-center tenant-report-actions">
+        <form method="GET" action="{{ route('tenant.reports') }}" class="tenant-filter-form">
+            <label for="periode" class="visually-hidden">Pilih periode</label>
+            <select id="periode" name="periode" class="form-select rounded-pill tenant-filter-select" onchange="this.form.submit()">
+                @foreach ($periodOptions as $value => $label)
+                    <option value="{{ $value }}" @selected($period === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </form>
 
-<section>
-    <h2>Ringkasan</h2>
-    <dl>
-        <dt>Total transaksi selesai</dt>
-        <dd>{{ $completedCount }}</dd>
-        <dt>Pendapatan kotor</dt>
-        <dd>{{ rupiah($gross) }}</dd>
-        <dt>Komisi platform ({{ $commissionPercent }}%)</dt>
-        <dd>{{ rupiah($commission) }}</dd>
-        <dt>Pendapatan bersih</dt>
-        <dd><strong>{{ rupiah($earnings) }}</strong></dd>
-    </dl>
-    <p>Perhitungan komisi bersifat sementara dan dapat berubah sesuai kebijakan platform.</p>
+        <a href="{{ route('tenant.reports.export', ['periode' => $period]) }}"
+           class="btn btn-outline-secondary rounded-pill">Unduh CSV</a>
+    </div>
+</header>
+
+<div class="row g-4 admin-kpi-row">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="search-card admin-kpi-card h-100">
+            <p class="text-muted-ci admin-kpi-label mb-2">Total pendapatan</p>
+            <p class="admin-kpi-value admin-kpi-revenue mb-2">{{ rupiah($revenue) }}</p>
+            <p class="text-muted-ci admin-kpi-helper mb-0">Periode terpilih</p>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="search-card admin-kpi-card h-100">
+            <p class="text-muted-ci admin-kpi-label mb-2">Komisi platform</p>
+            <p class="admin-kpi-value admin-kpi-revenue mb-2">{{ rupiah($commission) }}</p>
+            <p class="text-muted-ci admin-kpi-helper mb-0">{{ $commissionPercent }}%</p>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="search-card admin-kpi-card h-100">
+            <p class="text-muted-ci admin-kpi-label mb-2">Pendapatan bersih</p>
+            <p class="admin-kpi-value admin-kpi-revenue mb-2">{{ rupiah($earnings) }}</p>
+            <p class="text-muted-ci admin-kpi-helper mb-0">Setelah komisi</p>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="search-card admin-kpi-card h-100">
+            <p class="text-muted-ci admin-kpi-label mb-2">Pesanan selesai</p>
+            <p class="admin-kpi-value mb-2">{{ number_format($completedCount, 0, ',', '.') }}</p>
+            <p class="text-muted-ci admin-kpi-helper mb-0">Periode terpilih</p>
+        </div>
+    </div>
+</div>
+
+<section class="search-card p-4 p-lg-5 mb-4">
+    <h2 class="section-title fs-4 mb-4">Pendapatan per bulan</h2>
+
+    <div class="tenant-chart">
+        @foreach ($monthly as $index => $row)
+            @php
+                $height = $monthlyMax > 0 ? max(2, (int) round($row['value'] / $monthlyMax * 100)) : 0;
+                $isCurrent = $index === count($monthly) - 1;
+            @endphp
+
+            <div class="tenant-chart-col">
+                <div class="tenant-chart-track">
+                    <div class="tenant-chart-bar {{ $isCurrent ? 'is-current' : '' }}"
+                         style="height: {{ $row['value'] > 0 ? $height : 0 }}%;"></div>
+                </div>
+                <span class="tenant-chart-label">{{ $row['label'] }}</span>
+            </div>
+        @endforeach
+    </div>
 </section>
 
-<section>
-    <h2>Pendapatan per Bulan</h2>
+<section class="search-card p-4 p-lg-5">
+    <div class="admin-panel-header">
+        <h2 class="section-title fs-4 mb-0">Rincian transaksi</h2>
+    </div>
 
-    @if ($monthly->isEmpty())
-        <p>Belum ada transaksi selesai.</p>
+    @if ($transactions->isEmpty())
+        <div class="catalog-empty-state p-5 text-center text-muted-ci">Belum ada transaksi di periode ini.</div>
     @else
-        <table>
-            <caption>Rekap pendapatan bulanan</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Bulan</th>
-                    <th scope="col">Jumlah pesanan</th>
-                    <th scope="col">Pendapatan kotor</th>
-                    <th scope="col">Total denda keterlambatan</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($monthly as $row)
+        <div class="table-responsive">
+            <table class="table-admin tenant-report-table">
+                <thead>
                     <tr>
-                        <td>{{ $row['month'] }}</td>
-                        <td>{{ $row['orders'] }}</td>
-                        <td>{{ rupiah($row['gross']) }}</td>
-                        <td>{{ rupiah($row['late_fees']) }}</td>
+                        <th scope="col">Kode</th>
+                        <th scope="col">Tanggal bayar</th>
+                        <th scope="col">Kostum</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Komisi</th>
+                        <th scope="col">Bersih</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @endif
-</section>
+                </thead>
+                <tbody>
+                    @foreach ($transactions as $row)
+                        <tr>
+                            <td data-label="Kode">
+                                <a href="{{ route('tenant.orders.show', $row['booking']) }}" class="link-arrow">
+                                    #{{ $row['booking']->booking_code }}
+                                </a>
+                            </td>
+                            <td data-label="Tanggal bayar">{{ $row['paid_at']->translatedFormat('d M Y, H:i') }}</td>
+                            <td data-label="Kostum">{{ $row['booking']->costume?->character_name ?? '-' }}</td>
+                            <td data-label="Total">{{ rupiah($row['total']) }}</td>
+                            <td data-label="Komisi">{{ rupiah($row['commission']) }}</td>
+                            <td data-label="Bersih">{{ rupiah($row['earnings']) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-<section>
-    <h2>Transaksi Selesai Terakhir</h2>
-
-    @if ($completed->isEmpty())
-        <p>Belum ada transaksi selesai.</p>
-    @else
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">Kode</th>
-                    <th scope="col">Kostum</th>
-                    <th scope="col">Total</th>
-                    <th scope="col">Tanggal selesai</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($completed as $booking)
-                    <tr>
-                        <td><a href="{{ route('tenant.orders.show', $booking) }}">{{ $booking->booking_code }}</a></td>
-                        <td>{{ $booking->costume->character_name }}</td>
-                        <td>{{ rupiah($booking->total) }}</td>
-                        <td>{{ $booking->updated_at->format('d/m/Y') }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div class="d-flex justify-content-center mt-5">
+            {{ $transactions->links() }}
+        </div>
     @endif
 </section>
 @endsection
