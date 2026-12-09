@@ -2728,6 +2728,14 @@ body {
     background-color: rgba(74, 44, 47, 0.08);
 }
 
+.tenant-order-row.is-selected td:first-child {
+    border-radius: 0.75rem 0 0 0.75rem;
+}
+
+.tenant-order-row.is-selected td:last-child {
+    border-radius: 0 0.75rem 0.75rem 0;
+}
+
 .tenant-order-row:focus-visible {
     outline: 2px solid var(--ci-accent-strong);
     outline-offset: -2px;
