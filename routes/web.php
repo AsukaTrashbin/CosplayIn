@@ -103,6 +103,10 @@ Route::middleware(['auth', 'verified', 'role:customer'])->group(function () {
 
     Route::get('/pembayaran/{booking}', [CustomerPaymentController::class, 'show'])->name('payment.show');
     Route::post('/pembayaran/{booking}', [CustomerPaymentController::class, 'store'])->name('payment.store');
+    Route::get('/pembayaran/{booking}/status', [CustomerPaymentController::class, 'status'])->name('payment.status');
+    Route::post('/pembayaran/{booking}/cek-status', [CustomerPaymentController::class, 'refresh'])->name('payment.refresh');
+    Route::post('/pembayaran/{booking}/simulasi', [CustomerPaymentController::class, 'simulate'])->name('payment.simulate');
+    Route::post('/pembayaran/{booking}/batalkan', [CustomerPaymentController::class, 'cancel'])->name('payment.cancel');
     Route::post('/pembayaran/{booking}/mock-success', [CustomerPaymentController::class, 'mockSuccess'])->name('payment.mock');
 
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');

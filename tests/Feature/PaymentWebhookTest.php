@@ -142,4 +142,29 @@ class PaymentWebhookTest extends TestCase
             'status' => Payment::STATUS_PENDING,
         ]);
     }
+
+    public function test_customer_can_cancel_mock_pending_payment_locally(): void
+    {
+        [$tenantUser, $tenant] = $this->createTenantUser();
+        $customer = $this->createCustomer();
+        $costume = $this->createCostume($tenant);
+        $booking = $this->createBooking($customer, $tenant, $costume, [
+            'status' => Booking::STATUS_WAITING_PAYMENT,
+        ]);
+
+        $payment = Payment::query()->create([
+            'booking_id' => $booking->id,
+            'method' => 'qris',
+            'external_id' => 'MOCK-TEST-CANCEL',
+            'amount' => $booking->total,
+            'status' => Payment::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($customer)
+            ->post(route('payment.cancel', $booking))
+            ->assertRedirect();
+
+        $this->assertSame(Payment::STATUS_CANCELLED, $payment->fresh()->status);
+        $this->assertSame(Booking::STATUS_FAILED, $booking->fresh()->status);
+    }
 }

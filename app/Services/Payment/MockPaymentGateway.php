@@ -5,15 +5,25 @@ namespace App\Services\Payment;
 use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Implementasi mock. TODO: Ganti dengan Midtrans/Xendit setelah final.
+ * Implementasi mock untuk pengembangan tanpa kredensial gateway.
  */
 class MockPaymentGateway implements PaymentGateway
 {
     public function name(): string
     {
         return 'mock';
+    }
+
+    public function availableMethods(): array
+    {
+        return [
+            'transfer' => ['label' => 'Transfer Bank', 'fee' => 0, 'fee_type' => 'fixed', 'expires_minutes' => null],
+            'ewallet' => ['label' => 'E-Wallet', 'fee' => 0, 'fee_type' => 'fixed', 'expires_minutes' => null],
+            'qris' => ['label' => 'QRIS', 'fee' => 0, 'fee_type' => 'fixed', 'expires_minutes' => null],
+        ];
     }
 
     public function createTransaction(Booking $booking, string $method): array
@@ -27,6 +37,30 @@ class MockPaymentGateway implements PaymentGateway
                 'message' => 'Pembayaran mock. Gunakan webhook atau tombol simulasi untuk menyelesaikan pembayaran.',
             ],
         ];
+    }
+
+    public function getTransaction(string $reference): array
+    {
+        return ['external_id' => $reference, 'status' => 'pending', 'raw' => []];
+    }
+
+    public function simulate(string $reference, string $status, ?string $reason = null): array
+    {
+        throw ValidationException::withMessages([
+            'payment' => 'Simulasi gateway tidak tersedia pada driver mock. Gunakan tombol simulasi pembayaran berhasil.',
+        ]);
+    }
+
+    public function cancel(string $reference): array
+    {
+        throw ValidationException::withMessages([
+            'payment' => 'Pembatalan tagihan tidak tersedia pada driver mock.',
+        ]);
+    }
+
+    public function supportsSimulation(): bool
+    {
+        return false;
     }
 
     public function verifySignature(Request $request): bool
@@ -45,6 +79,7 @@ class MockPaymentGateway implements PaymentGateway
         return [
             'external_id' => (string) $request->input('external_id'),
             'status' => (string) $request->input('status'),
+            'amount' => $request->input('amount') !== null ? (int) $request->input('amount') : null,
             'raw' => $request->all(),
         ];
     }
