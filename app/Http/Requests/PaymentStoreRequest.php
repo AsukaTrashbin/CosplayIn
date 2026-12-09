@@ -17,7 +17,9 @@ class PaymentStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'metode' => ['required', 'in:transfer,ewallet,qris'],
+            // Validasi daftar metode yang benar-benar tersedia dilakukan di PaymentService
+            // karena daftar metode dapat berasal dari API gateway.
+            'metode' => ['required', 'string', 'max:50'],
         ];
     }
 
@@ -25,7 +27,7 @@ class PaymentStoreRequest extends FormRequest
     {
         return [
             'metode.required' => 'Pilih metode pembayaran terlebih dahulu.',
-            'metode.in' => 'Metode pembayaran tidak valid.',
+            'metode.string' => 'Metode pembayaran tidak valid.',
         ];
     }
 }

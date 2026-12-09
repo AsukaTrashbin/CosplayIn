@@ -83,11 +83,11 @@
 
         <div class="d-flex flex-wrap gap-3">
             <a href="{{ route('catalog.index') }}" class="btn category-pill active">Semua kostum</a>
-            {{-- TODO: arahkan ke filter kategori setelah data kategori tersedia. --}}
-            <a href="#" class="btn category-pill">Anime</a>
-            <a href="#" class="btn category-pill">Game</a>
-            <a href="#" class="btn category-pill">Film &amp; serial</a>
-            <a href="#" class="btn category-pill">Original</a>
+            @foreach ($categories as $category)
+                <a href="{{ route('catalog.index', ['kategori' => [$category->id]]) }}" class="btn category-pill">
+                    {{ $category->name }}
+                </a>
+            @endforeach
         </div>
     </section>
 
@@ -117,16 +117,26 @@
                             <div class="px-2 pt-3 pb-2">
                                 <p class="catalog-card-meta mb-1">{{ $cosplay->film_name ?: ($cosplay->category?->name ?? 'Cosplay') }}</p>
                                 <h3 class="costume-name mb-2">{{ $cosplay->character_name }}</h3>
-                            <p class="costume-price mb-0">
-                                {{ rupiah($cosplay->price_per_day) }}
-                                <span class="per-day">/ hari</span>
-                            </p>
+                                <p class="catalog-card-rating mb-3">
+                                    @php($avgRating = (float) ($cosplay->reviews_avg_rating ?? 0))
+                                    <span class="catalog-star" aria-hidden="true">&#9733;</span>
+                                    {{ $avgRating > 0 ? number_format($avgRating, 1, ',', '.') : 'Baru' }}
+                                    @if ($cosplay->city)
+                                        &middot; {{ $cosplay->city }}
+                                    @endif
+                                </p>
+                                <p class="costume-price mb-0">
+                                    {{ rupiah($cosplay->price_per_day) }}
+                                    <span class="per-day">/ hari</span>
+                                </p>
                             </div>
                         </article>
                     </a>
                 </div>
             @empty
-                <p class="text-muted-ci">Belum ada kostum yang tersedia.</p>
+                <div class="col-12">
+                    <p class="text-muted-ci mb-0">Belum ada kostum populer yang tersedia saat ini.</p>
+                </div>
             @endforelse
         </div>
     </section>

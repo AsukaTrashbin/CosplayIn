@@ -32,6 +32,36 @@ return [
             'allow_mock_success' => env('MOCK_PAYMENT_ALLOW_SUCCESS', true),
         ],
 
+        /*
+        |----------------------------------------------------------------------
+        | API Simulasi Payment Gateway (TLS Agritech)
+        |----------------------------------------------------------------------
+        | Semua kredensial dibaca dari .env. Jangan pernah menuliskan email,
+        | password, atau secret langsung di kode.
+        */
+        'tls' => [
+            'base_url' => env('TLS_PAYMENT_BASE_URL', 'https://tlsagritech.cloud/webapi/api'),
+            'email' => env('TLS_PAYMENT_EMAIL'),
+            'password' => env('TLS_PAYMENT_PASSWORD'),
+            'device_name' => env('TLS_PAYMENT_DEVICE_NAME', 'cosplayin'),
+            'webhook_secret' => env('TLS_PAYMENT_WEBHOOK_SECRET'),
+            'callback_url' => env('TLS_PAYMENT_CALLBACK_URL'),
+            'allow_simulate' => env('TLS_PAYMENT_ALLOW_SIMULATE', true),
+            'timeout' => (int) env('TLS_PAYMENT_TIMEOUT', 15),
+
+            // Dipakai bila endpoint /payment-methods tidak dapat diakses.
+            'fallback_methods' => [
+                'va_bca' => ['label' => 'BCA Virtual Account', 'fee' => 4000, 'fee_type' => 'fixed', 'expires_minutes' => 1440],
+                'va_bni' => ['label' => 'BNI Virtual Account', 'fee' => 4000, 'fee_type' => 'fixed', 'expires_minutes' => 1440],
+                'va_bri' => ['label' => 'BRI Virtual Account', 'fee' => 4000, 'fee_type' => 'fixed', 'expires_minutes' => 1440],
+                'va_mandiri' => ['label' => 'Mandiri Virtual Account', 'fee' => 4000, 'fee_type' => 'fixed', 'expires_minutes' => 1440],
+                'qris' => ['label' => 'QRIS', 'fee' => 0.7, 'fee_type' => 'percent', 'expires_minutes' => 15],
+                'ewallet_ovo' => ['label' => 'OVO', 'fee' => 1.5, 'fee_type' => 'percent', 'expires_minutes' => 30],
+                'ewallet_dana' => ['label' => 'DANA', 'fee' => 1.5, 'fee_type' => 'percent', 'expires_minutes' => 30],
+                'ewallet_shopeepay' => ['label' => 'ShopeePay', 'fee' => 2, 'fee_type' => 'percent', 'expires_minutes' => 30],
+            ],
+        ],
+
         // Placeholder konfigurasi Midtrans (belum dipakai).
         'midtrans' => [
             'server_key' => env('MIDTRANS_SERVER_KEY'),

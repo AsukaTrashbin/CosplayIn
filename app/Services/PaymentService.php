@@ -20,6 +20,14 @@ class PaymentService
 
     public function createForBooking(Booking $booking, string $method): Payment
     {
+        $methods = $this->gateway->availableMethods();
+
+        if (! array_key_exists($method, $methods)) {
+            throw ValidationException::withMessages([
+                'metode' => 'Metode pembayaran tidak dikenali oleh payment gateway.',
+            ]);
+        }
+
         $payment = DB::transaction(function () use ($booking, $method) {
             $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
 
@@ -35,7 +43,13 @@ class PaymentService
                 ->first();
 
             if ($pending) {
-                return $pending;
+                if ($pending->method === $method) {
+                    return $pending;
+                }
+
+                throw ValidationException::withMessages([
+                    'metode' => 'Masih ada tagihan pending dengan metode '.$pending->methodLabel().'. Selesaikan atau batalkan tagihan tersebut terlebih dahulu.',
+                ]);
             }
 
             $transaction = $this->gateway->createTransaction($locked, $method);
@@ -53,6 +67,87 @@ class PaymentService
         return $payment;
     }
 
+    /**
+     * @return array<string, array{label:string, fee:int|float, fee_type:string, expires_minutes:int|null}>
+     */
+    public function availableMethods(): array
+    {
+        return $this->gateway->availableMethods();
+    }
+
+    public function supportsSimulation(): bool
+    {
+        return $this->gateway->supportsSimulation();
+    }
+
+    /**
+     * Ambil status terbaru dari gateway lalu sinkronkan ke database.
+     */
+    public function refreshPayment(Payment $payment): void
+    {
+        $this->applyGatewayData($payment, $this->gateway->getTransaction($payment->external_id));
+    }
+
+    /**
+     * Simulasi perubahan status (khusus demo).
+     */
+    public function simulatePayment(Payment $payment, string $status, ?string $reason = null): void
+    {
+        if (! $this->gateway->supportsSimulation()) {
+            throw ValidationException::withMessages([
+                'payment' => 'Simulasi status tidak didukung oleh gateway yang aktif.',
+            ]);
+        }
+
+        $this->applyGatewayData($payment, $this->gateway->simulate($payment->external_id, $status, $reason));
+    }
+
+    public function cancelPayment(Payment $payment): void
+    {
+        $this->applyGatewayData($payment, $this->gateway->cancel($payment->external_id));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function applyGatewayData(Payment $payment, array $data): void
+    {
+        $payment->refresh();
+
+        $payment->update([
+            'gateway_response' => array_merge($payment->gateway_response ?? [], [
+                'status_raw' => $data['status'] ?? null,
+                'fee' => (int) ($data['fee'] ?? $payment->gateway_response['fee'] ?? 0),
+                'total_amount' => (int) ($data['total_amount'] ?? $payment->gateway_response['total_amount'] ?? $payment->amount),
+                'instructions' => $data['instructions'] ?? $payment->gateway_response['instructions'] ?? [],
+                'expires_at' => $data['expires_at'] ?? $payment->gateway_response['expires_at'] ?? null,
+                'last_synced_at' => now()->toIso8601String(),
+                'gateway_detail' => $data['raw'] ?? [],
+            ]),
+        ]);
+
+        $status = $this->mapGatewayStatus($data['status'] ?? null);
+        $amount = isset($data['amount']) ? (int) $data['amount'] : null;
+
+        match ($status) {
+            Payment::STATUS_SUCCESS => $this->markSuccess($payment, $amount),
+            Payment::STATUS_FAILED, Payment::STATUS_EXPIRED, Payment::STATUS_CANCELLED => $this->markFailed($payment, $status),
+            default => null,
+        };
+    }
+
+    private function mapGatewayStatus(?string $status): ?string
+    {
+        return match (strtolower((string) $status)) {
+            'paid', 'success', 'succeeded' => Payment::STATUS_SUCCESS,
+            'failed' => Payment::STATUS_FAILED,
+            'expired' => Payment::STATUS_EXPIRED,
+            'cancelled', 'canceled' => Payment::STATUS_CANCELLED,
+            'pending' => Payment::STATUS_PENDING,
+            default => null,
+        };
+    }
+
     public function markSuccess(Payment $payment, ?int $amount = null): void
     {
         $booking = DB::transaction(function () use ($payment, $amount) {
@@ -60,6 +155,12 @@ class PaymentService
 
             if ($lockedPayment->status === Payment::STATUS_SUCCESS) {
                 return null;
+            }
+
+            if (in_array($lockedPayment->status, [Payment::STATUS_EXPIRED, Payment::STATUS_CANCELLED], true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'Tagihan sudah berstatus final ('.$lockedPayment->statusLabel().') dan tidak dapat dibayar.',
+                ]);
             }
 
             if ($amount !== null && (int) $amount !== $lockedPayment->amount) {
@@ -111,13 +212,16 @@ class PaymentService
         $booking = DB::transaction(function () use ($payment, $status) {
             $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
 
-            if ($lockedPayment->status === Payment::STATUS_SUCCESS) {
+            // Hanya proses transisi dari pending agar notifikasi tidak terkirim ganda.
+            if ($lockedPayment->status !== Payment::STATUS_PENDING) {
                 return null;
             }
 
-            $lockedPayment->update([
-                'status' => $status === Payment::STATUS_EXPIRED ? Payment::STATUS_EXPIRED : Payment::STATUS_FAILED,
-            ]);
+            $finalStatus = in_array($status, [Payment::STATUS_FAILED, Payment::STATUS_EXPIRED, Payment::STATUS_CANCELLED], true)
+                ? $status
+                : Payment::STATUS_FAILED;
+
+            $lockedPayment->update(['status' => $finalStatus]);
 
             $booking = Booking::query()->lockForUpdate()->findOrFail($lockedPayment->booking_id);
 
