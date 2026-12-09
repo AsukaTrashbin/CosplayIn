@@ -29,21 +29,24 @@
                            href="{{ route('home') }}">Home</a>
                     </li>
                     @auth
+                        @if (! auth()->user()->isTenant())
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('dashboard') || request()->routeIs('customer.*') ? 'active' : '' }}"
                                href="{{ route(auth()->user()->dashboardRoute()) }}">Profile</a>
                         </li>
+                        @endif
                     @endauth
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}"
                            href="{{ route('catalog.index') }}">Katalog</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('tenants.*') ? 'active' : '' }}"
-                           href="{{ route('tenants.index') }}">Tenant</a>
+                        <a class="nav-link {{ request()->routeIs('tenants.*') || request()->routeIs('tenant.dashboard') ? 'active' : '' }}"
+                           href="{{ auth()->check() && auth()->user()->isTenant() ? route('tenant.dashboard') : route('tenants.index') }}">Tenant</a>
                     </li>
 
                     @auth
+                        @if (! auth()->user()->isTenant())
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}"
                                href="{{ route('notifications.index') }}">
@@ -53,6 +56,7 @@
                                 @endif
                             </a>
                         </li>
+                        @endif
                         <li class="nav-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
@@ -73,10 +77,8 @@
 
 <main class="flex-grow-1">
     @if (session('success'))
-        <div class="ci-container pt-4">
-            <div class="alert alert-success mb-0" role="status">
-                <strong>Berhasil:</strong> {{ session('success') }}
-            </div>
+        <div class="alert alert-success ci-success-toast" role="status">
+            <strong>Berhasil:</strong> {{ session('success') }}
         </div>
     @endif
 

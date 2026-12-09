@@ -10,9 +10,8 @@ class SettingSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
-            // TODO: Nilai final belum ditentukan.
             'late_fee_per_day' => config('cosplayin.late_fee.per_day', 50000),
-            'max_late_fee' => config('cosplayin.late_fee.max', 500000),
+            'max_late_fee' => config('cosplayin.late_fee.max', 0),
             'default_deposit' => config('cosplayin.deposit', 100000),
             'shipping_fee' => config('cosplayin.shipping_fee', 25000),
             'min_rental_days' => config('cosplayin.rental.min_days', 1),

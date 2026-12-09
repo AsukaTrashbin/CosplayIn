@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             CustomerSeeder::class,
             CategorySeeder::class,
             CostumeSeeder::class,
+            BookingDemoSeeder::class,
             SettingSeeder::class,
         ]);
     }

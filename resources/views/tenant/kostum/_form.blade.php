@@ -11,14 +11,14 @@
     <div class="col-lg-7">
         <section class="search-card p-4 p-lg-5">
             <div class="mb-4">
-                <label for="character_name" class="form-label auth-label">Nama karakter</label>
-                <input id="character_name"
-                       name="character_name"
+                <label for="film_name" class="form-label auth-label">Nama film / anime</label>
+                <input id="film_name"
+                       name="film_name"
                        type="text"
-                       value="{{ old('character_name', $costume->character_name) }}"
-                       class="form-control auth-input @error('character_name') is-invalid @enderror"
+                       value="{{ old('film_name', $costume->film_name) }}"
+                       class="form-control auth-input @error('film_name') is-invalid @enderror"
                        required>
-                @error('character_name')
+                @error('film_name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
@@ -39,11 +39,21 @@
                 @enderror
             </div>
 
+            <div class="mb-4">
+                <label for="character_name" class="form-label auth-label">Nama tokoh / kostum</label>
+                <input id="character_name" name="character_name" type="text"
+                       value="{{ old('character_name', $costume->character_name) }}"
+                       class="form-control auth-input @error('character_name') is-invalid @enderror" required>
+                @error('character_name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-6">
                     <label for="gender" class="form-label auth-label">Gender</label>
-                    <select id="gender" name="gender"
-                            class="form-select auth-input @error('gender') is-invalid @enderror" required>
+                        <select id="gender" name="gender"
+                            class="form-select auth-input @error('gender') is-invalid @enderror">
                         @foreach (\App\Models\Costume::GENDERS as $value => $label)
                             <option value="{{ $value }}" @selected(old('gender', $costume->gender ?? 'unisex') === $value)>{{ $label }}</option>
                         @endforeach
@@ -60,7 +70,7 @@
                            type="text"
                            value="{{ old('city', $costume->city ?? auth()->user()->tenant->city) }}"
                            class="form-control auth-input @error('city') is-invalid @enderror"
-                           required>
+                           >
                     @error('city')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -97,7 +107,7 @@
                            step="1"
                            value="{{ old('price_per_day', $costume->price_per_day ?? 150000) }}"
                            class="form-control auth-input @error('price_per_day') is-invalid @enderror"
-                           required>
+                           >
                     @error('price_per_day')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -119,6 +129,7 @@
                 </div>
             </div>
 
+            <div>
             <h3 class="section-title fs-5 mb-3">Stok per ukuran</h3>
 
             <div class="row g-3 mb-4">
@@ -132,16 +143,17 @@
                                min="0"
                                max="999"
                                step="1"
-                               value="{{ old($field, $sizeMap->get($size)?->stock ?? 0) }}"
-                               class="form-control auth-input @error($field) is-invalid @enderror"
-                               required>
+                               value="{{ old($field, $sizeMap->get($size)?->stock ?? ($size === 'M' ? 1 : 0)) }}"
+                               class="form-control auth-input @error($field) is-invalid @enderror">
                         @error($field)
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                 @endforeach
             </div>
+            </div>
 
+            <div>
             <h3 class="section-title fs-5 mb-3">Foto</h3>
 
             <div class="mb-4">
@@ -151,6 +163,7 @@
                 @error('images')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
+            </div>
             </div>
 
             <div class="mb-4">
@@ -202,24 +215,38 @@
 
     <div class="col-lg-5">
         <section class="search-card p-4 p-lg-5">
-            <h2 class="section-title fs-4 mb-4">Pratinjau</h2>
+            <label for="costume_images" class="form-label auth-label">Foto kostum</label>
+            <input id="costume_images" name="images[]" type="file" accept="image/jpeg,image/png,image/webp"
+                   class="form-control auth-input @error('images') is-invalid @enderror">
+            @error('images')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
 
-            <div class="catalog-card-media mb-3" style="border-radius: 1rem; overflow: hidden;">
+            <div class="tenant-costume-upload-preview mb-3" style="border-radius: 1rem; overflow: hidden;">
                 @if ($hasPreview)
                     <img src="{{ $previewUrl }}"
                          alt="Pratinjau foto kostum"
                          style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                @else
+                    <span>Foto kostum</span>
                 @endif
             </div>
 
-            <p id="costumePreviewName" class="catalog-card-title mb-1">
+            <p id="costumePreviewName" class="catalog-card-title mb-1 d-none">
                 {{ old('character_name', $costume->character_name) ?: 'Nama karakter' }}
             </p>
-            <p id="costumePreviewCategory" class="catalog-card-meta mb-2">{{ $previewCategory }}</p>
-            <p id="costumePreviewPrice" class="costume-price mb-0">
+            <p id="costumePreviewCategory" class="catalog-card-meta mb-2 d-none">{{ $previewCategory }}</p>
+            <p id="costumePreviewPrice" class="costume-price mb-0 d-none">
                 {{ rupiah(old('price_per_day', $costume->price_per_day ?? 150000)) }}
                 <span class="per-day">/ hari</span>
             </p>
+            @if ($costume->exists && $costume->images->isNotEmpty())
+                <label class="form-check mb-3">
+                    <input type="checkbox" name="remove_images[]" value="{{ $costume->images->first()->id }}" class="form-check-input">
+                    <span class="form-check-label">Hapus foto utama</span>
+                </label>
+            @endif
+            <button type="submit" class="btn btn-primary w-100 auth-submit">Simpan kostum</button>
         </section>
     </div>
 </div>

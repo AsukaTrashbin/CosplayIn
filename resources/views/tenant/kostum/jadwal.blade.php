@@ -3,7 +3,7 @@
 @section('title', 'Jadwal Kostum '.$costume->character_name)
 
 @section('tenant')
-<a href="{{ route('tenant.costumes.index') }}" class="link-arrow d-inline-block mb-4">&larr; Kembali ke daftar kostum</a>
+<a href="{{ route('tenant.costumes.index') }}" class="link-arrow d-inline-block mb-4">Kembali ke daftar kostum</a>
 
 <header class="admin-header tenant-header">
     <div>

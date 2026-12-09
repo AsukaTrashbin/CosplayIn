@@ -17,13 +17,7 @@ class ReturnController extends Controller
     ): RedirectResponse {
         $this->authorize('manage', $booking);
 
-        $return = $booking->returnItem;
-
-        if (! $return) {
-            return back()->withErrors(['status' => 'Customer belum mengajukan pengembalian.']);
-        }
-
-        $returnService->verify($return, $request->validated());
+        $returnService->verifyForTenant($booking, $request->validated());
 
         return redirect()
             ->route('tenant.orders.show', $booking)

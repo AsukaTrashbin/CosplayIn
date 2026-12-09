@@ -23,9 +23,17 @@ class Tenant extends Model
         'store_name',
         'city',
         'address',
+        'description',
         'legal_name',
         'legal_id_number',
         'phone',
+        'email',
+        'whatsapp',
+        'instagram',
+        'operating_hours',
+        'bank_account',
+        'joined_at',
+        'profile_photo',
         'status',
         'approved_at',
         'rejection_reason',
@@ -35,6 +43,7 @@ class Tenant extends Model
     {
         return [
             'approved_at' => 'datetime',
+            'joined_at' => 'date',
         ];
     }
 

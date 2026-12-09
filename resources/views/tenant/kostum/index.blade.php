@@ -11,7 +11,7 @@
     </div>
 
     <a href="{{ route('tenant.costumes.create') }}" class="btn btn-primary rounded-pill tenant-cta">
-        Tambah kostum baru &rarr;
+        Tambah kostum baru
     </a>
 </header>
 
@@ -48,49 +48,34 @@
 @if ($costumes->isEmpty())
     <div class="catalog-empty-state p-5 text-center text-muted-ci mt-4">Belum ada kostum. Tambahkan kostum pertamamu.</div>
 @else
-    <div class="row g-4 mt-1">
-        @foreach ($costumes as $costume)
-            @php
-                $imageUrl = $costume->primaryImageUrl();
-                $hasImage = $imageUrl && ! str_contains($imageUrl, 'placeholder.svg');
-            @endphp
-
-            <div class="col-12 col-sm-6 col-xl-4">
-                <article class="costume-card catalog-card h-100 d-flex flex-column">
-                    <div class="catalog-card-media mb-3 position-relative" style="border-radius: 0.65rem; overflow: hidden;">
-                        @if ($hasImage)
-                            <img src="{{ $imageUrl }}"
-                                 alt="Foto kostum {{ $costume->character_name }}"
-                                 style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                        @endif
-
-                        <span class="position-absolute top-0 end-0 m-2 {{ $costume->is_active ? 'badge-available' : 'badge-unavailable' }}">
-                            {{ $costume->is_active ? 'Tersedia' : 'Tidak tersedia' }}
-                        </span>
-                    </div>
-
-                    <div class="px-2 pb-2 d-flex flex-column flex-grow-1">
-                        <div class="catalog-card-title mb-1">{{ $costume->character_name }}</div>
-                        <div class="catalog-card-meta mb-2">
-                            {{ $costume->category?->name ?? 'Tanpa kategori' }} &middot; {{ $costume->sizeRangeLabel() }}
-                        </div>
-                        <div class="costume-price mb-3">
-                            {{ rupiah($costume->price_per_day) }}
-                            <span class="per-day">/ hari</span>
-                        </div>
-
-                        <div class="mt-auto d-flex align-items-center justify-content-between gap-2">
-                            <span class="booking-hint">Stok total {{ $costume->totalStock() }}</span>
-                            <div class="d-flex gap-3">
-                                <a href="{{ route('tenant.costumes.edit', $costume) }}" class="link-arrow">Edit</a>
-                                <a href="{{ route('tenant.costumes.schedule', $costume) }}" class="link-arrow">Jadwal</a>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        @endforeach
-    </div>
+    <section class="search-card p-3 p-lg-4 mt-3">
+        <div class="table-responsive">
+            <table class="table-admin tenant-costume-table">
+                <thead>
+                    <tr><th style="font-weight: bold; width: 14%;">Foto</th><th style="font-weight: bold; width: 16%;">Karakter</th><th style="font-weight: bold; width: 13%;">Kategori</th><th style="font-weight: bold; width: 10%;">Ukuran</th><th style="font-weight: bold; width: 7%;">Stok</th><th style="font-weight: bold; width: 14%;">Harga / hari</th><th style="font-weight: bold; width: 13%;">Aksi</th><th style="font-weight: bold; width: 13%;">Jadwal</th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($costumes as $costume)
+                        <tr>
+                            <td data-label="Foto">
+                                <img src="{{ $costume->primaryImageUrl() }}" alt="Foto {{ $costume->character_name }}" class="tenant-costume-thumb">
+                            </td>
+                            <td data-label="Karakter">
+                                <strong>{{ $costume->character_name }}</strong>
+                                <span class="d-block text-muted-ci small">{{ $costume->film_name ?: 'Sumber belum diisi' }}</span>
+                            </td>
+                            <td data-label="Kategori">{{ $costume->category?->name ?? 'Tanpa kategori' }}</td>
+                            <td data-label="Ukuran">{{ implode('/', $costume->availableSizes()) ?: '-' }}</td>
+                            <td data-label="Stok">{{ number_format($costume->totalStock(), 0, ',', '.') }}</td>
+                            <td data-label="Harga / hari">{{ rupiah($costume->price_per_day) }}</td>
+                            <td data-label="Aksi"><a href="{{ route('tenant.costumes.edit', $costume) }}" class="link-arrow">Edit</a></td>
+                            <td data-label="Jadwal"><a href="{{ route('tenant.costumes.schedule', $costume) }}" class="link-arrow">Jadwal</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 
     <div class="d-flex justify-content-center mt-5">
         {{ $costumes->links() }}

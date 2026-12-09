@@ -28,6 +28,7 @@ use App\Http\Controllers\Tenant\CategoryController as TenantCategoryController;
 use App\Http\Controllers\Tenant\CostumeController as TenantCostumeController;
 use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
 use App\Http\Controllers\Tenant\OrderController as TenantOrderController;
+use App\Http\Controllers\Tenant\PaymentController as TenantPaymentController;
 use App\Http\Controllers\Tenant\ProfileController as TenantProfileController;
 use App\Http\Controllers\Tenant\ReportController as TenantReportController;
 use App\Http\Controllers\Tenant\ReturnController as TenantReturnController;
@@ -159,6 +160,8 @@ Route::prefix('tenant')->middleware(['auth', 'verified', 'role:tenant', 'tenant.
     Route::post('/pesanan/{booking}/siap-diproses', [TenantOrderController::class, 'markReady'])->name('tenant.orders.ready');
     Route::post('/pesanan/{booking}/sedang-disewa', [TenantOrderController::class, 'markRented'])->name('tenant.orders.rented');
     Route::post('/pesanan/{booking}/dikembalikan', [TenantOrderController::class, 'markReturned'])->name('tenant.orders.returned');
+
+    Route::get('/pembayaran', [TenantPaymentController::class, 'index'])->name('tenant.payments.index');
 
     Route::post('/pengembalian/{booking}/verifikasi', [TenantReturnController::class, 'verify'])->name('tenant.returns.verify');
 

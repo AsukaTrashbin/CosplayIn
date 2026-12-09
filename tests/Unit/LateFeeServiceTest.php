@@ -16,8 +16,8 @@ class LateFeeServiceTest extends TestCase
     {
         parent::setUp();
 
-        Setting::put('late_fee_per_day', 50000);
-        Setting::put('max_late_fee', 500000);
+        Setting::put('late_fee_per_day', 20000);
+        Setting::put('max_late_fee', 0);
     }
 
     public function test_it_calculates_late_fee_per_day(): void
@@ -33,12 +33,12 @@ class LateFeeServiceTest extends TestCase
         $result = app(LateFeeService::class)->calculate($booking, '2026-01-13');
 
         $this->assertSame(3, $result['days_late']);
-        $this->assertSame(150000, $result['late_fee']);
-        $this->assertSame(50000, $result['rate']);
-        $this->assertSame(500000, $result['maximum']);
+        $this->assertSame(60000, $result['late_fee']);
+        $this->assertSame(20000, $result['rate']);
+        $this->assertSame(0, $result['maximum']);
     }
 
-    public function test_late_fee_is_capped_at_maximum(): void
+    public function test_late_fee_has_no_automatic_maximum(): void
     {
         [, $tenant] = $this->createTenantUser();
         $customer = $this->createCustomer();
@@ -51,7 +51,7 @@ class LateFeeServiceTest extends TestCase
         $result = app(LateFeeService::class)->calculate($booking, '2026-02-10');
 
         $this->assertSame(31, $result['days_late']);
-        $this->assertSame(500000, $result['late_fee']);
+        $this->assertSame(620000, $result['late_fee']);
     }
 
     public function test_no_late_fee_when_returned_on_time_or_early(): void

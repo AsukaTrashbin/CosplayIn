@@ -263,6 +263,9 @@
                                             <h3 class="costume-name catalog-card-title mb-1">
                                                 {{ $costume->character_name }}
                                             </h3>
+                                            @if ($costume->film_name)
+                                                <p class="catalog-card-meta mb-1">{{ $costume->film_name }}</p>
+                                            @endif
                                             <p class="catalog-card-rating mb-3">
                                                 <span class="catalog-star" aria-hidden="true">&#9733;</span>
                                                 {{ $avgRating > 0 ? number_format($avgRating, 1, ',', '.') : 'Baru' }}

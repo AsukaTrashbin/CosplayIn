@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
-use App\Models\Payment;
 use App\Models\ReturnItem;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,7 +18,7 @@ class ReturnFlowTest extends TestCase
         parent::setUp();
 
         Setting::put('late_fee_per_day', 50000);
-        Setting::put('max_late_fee', 500000);
+        Setting::put('max_late_fee', 0);
     }
 
     public function test_customer_and_tenant_complete_return_with_late_fee(): void
@@ -106,6 +105,31 @@ class ReturnFlowTest extends TestCase
         $this->assertSame(150000, $return->damage_claim);
         $this->assertSame(100000, $return->deposit_deduction);
         $this->assertSame(0, $return->deposit_refunded);
+    }
+
+    public function test_tenant_can_record_a_received_return_without_customer_request(): void
+    {
+        [$tenantUser, $tenant] = $this->createTenantUser();
+        $customer = $this->createCustomer();
+        $costume = $this->createCostume($tenant);
+        $booking = $this->createBooking($customer, $tenant, $costume, [
+            'status' => Booking::STATUS_RENTED,
+            'return_date' => now()->subDays(2)->toDateString(),
+        ]);
+
+        $this->actingAs($tenantUser)
+            ->post(route('tenant.returns.verify', $booking), [
+                'tanggal_kembali_aktual' => now()->toDateString(),
+                'kondisi' => 'good',
+            ])
+            ->assertRedirect(route('tenant.orders.show', $booking));
+
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
+        $this->assertDatabaseHas('returns', [
+            'booking_id' => $booking->id,
+            'days_late' => 2,
+            'late_fee' => 100000,
+        ]);
     }
 
     public function test_return_cannot_start_before_rental_period_ends(): void

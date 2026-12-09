@@ -72,7 +72,7 @@ return [
 
     'late_fee' => [
         'per_day' => (int) env('LATE_FEE_PER_DAY', 50000),
-        'max' => (int) env('MAX_LATE_FEE', 500000),
+        'max' => (int) env('MAX_LATE_FEE', 0),
     ],
 
     /*

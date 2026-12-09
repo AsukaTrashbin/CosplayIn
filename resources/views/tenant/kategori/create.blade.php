@@ -3,7 +3,7 @@
 @section('title', 'Tambah Kategori')
 
 @section('tenant')
-<a href="{{ route('tenant.categories.index') }}" class="link-arrow d-inline-block mb-4">&larr; Kembali ke daftar kategori</a>
+<a href="{{ route('tenant.categories.index') }}" class="link-arrow d-inline-block mb-4">Kembali ke daftar kategori</a>
 
 <header class="tenant-header">
     <p class="hero-eyebrow mb-3">KATEGORI KOSTUM</p>

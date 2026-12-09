@@ -3,7 +3,7 @@
 @section('title', 'Edit Kostum')
 
 @section('tenant')
-<a href="{{ route('tenant.costumes.index') }}" class="link-arrow d-inline-block mb-4">&larr; Kembali ke daftar kostum</a>
+<a href="{{ route('tenant.costumes.index') }}" class="link-arrow d-inline-block mb-4">Kembali ke daftar kostum</a>
 
 <header class="tenant-header">
     <p class="hero-eyebrow mb-3">KOSTUM SAYA</p>

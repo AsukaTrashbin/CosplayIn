@@ -56,6 +56,7 @@ class Costume extends Model
     protected $fillable = [
         'tenant_id',
         'category_id',
+        'film_name',
         'character_name',
         'description',
         'accessories',
@@ -135,6 +136,7 @@ class Costume extends Model
             ->when($filters['q'] ?? null, function (Builder $q, string $keyword) {
                 $q->where(function (Builder $inner) use ($keyword) {
                     $inner->where('character_name', 'like', '%'.$keyword.'%')
+                        ->orWhere('film_name', 'like', '%'.$keyword.'%')
                         ->orWhere('description', 'like', '%'.$keyword.'%')
                         ->orWhere('accessories', 'like', '%'.$keyword.'%');
                 });
@@ -164,6 +166,7 @@ class Costume extends Model
                         foreach ($categories as $category) {
                             if (is_numeric($category)) {
                                 $inner->orWhere('id', (int) $category);
+
                                 continue;
                             }
 

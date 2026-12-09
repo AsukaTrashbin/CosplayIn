@@ -23,7 +23,7 @@ class ReturnVerificationRequest extends FormRequest
         return [
             'tanggal_kembali_aktual' => ['required', 'date', 'before_or_equal:today'],
             'kondisi' => ['required', 'in:good,damaged_lost'],
-            'klaim_kerusakan' => ['required_if:kondisi,damaged_lost', 'nullable', 'integer', 'min:0', 'max:100000000'],
+            'klaim_kerusakan' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'catatan_tenant' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -32,7 +32,6 @@ class ReturnVerificationRequest extends FormRequest
     {
         return [
             'tanggal_kembali_aktual.before_or_equal' => 'Tanggal kembali aktual tidak boleh di masa depan.',
-            'klaim_kerusakan.required_if' => 'Nominal klaim kerusakan wajib diisi jika kostum rusak atau hilang.',
         ];
     }
 }

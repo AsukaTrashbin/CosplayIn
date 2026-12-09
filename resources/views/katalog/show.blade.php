@@ -36,6 +36,9 @@
 
             <div class="detail-eyebrow mb-2">{{ $costume->category?->name ?? 'Tanpa kategori' }}</div>
             <h1 class="detail-title mb-3">{{ $costume->character_name }}</h1>
+            @if ($costume->film_name)
+                <p class="catalog-card-meta mb-2">{{ $costume->film_name }}</p>
+            @endif
 
             <div class="text-muted-ci mb-4">
                 &#9733; {{ $averageRating > 0 ? number_format($averageRating, 1, ',', '.') : 'Belum ada rating' }}

@@ -8,8 +8,10 @@ use App\Models\Category;
 use App\Models\Costume;
 use App\Models\CostumeSize;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -24,7 +26,8 @@ class CostumeController extends Controller
             ->with(['primaryImage', 'category', 'sizes'])
             ->when($filters['q'] ?? null, function ($query, string $keyword) {
                 $query->where(function ($inner) use ($keyword) {
-                    $inner->where('character_name', 'like', '%'.$keyword.'%')
+                    $inner->where('film_name', 'like', '%'.$keyword.'%')
+                        ->orWhere('character_name', 'like', '%'.$keyword.'%')
                         ->orWhere('description', 'like', '%'.$keyword.'%');
                 });
             })
@@ -46,7 +49,12 @@ class CostumeController extends Controller
     {
         return view('tenant.kostum.create', [
             'categories' => $this->categories(),
-            'costume' => new Costume(),
+            'costume' => new Costume([
+                'gender' => 'unisex',
+                'city' => auth()->user()->tenant->city,
+                'price_per_day' => 150000,
+                'deposit' => 0,
+            ]),
         ]);
     }
 
@@ -55,11 +63,13 @@ class CostumeController extends Controller
         $this->assertCategoryAllowed($request->input('category_id'));
 
         $data = $request->validated();
+        $categoryId = ($data['category_id'] ?? null) ?: $this->suggestedCategory($data['film_name'] ?? '');
 
-        $costume = DB::transaction(function () use ($request, $data) {
+        $costume = DB::transaction(function () use ($request, $data, $categoryId) {
             $costume = Costume::query()->create([
                 'tenant_id' => $request->user()->tenant->id,
-                'category_id' => $data['category_id'] ?? null,
+                'category_id' => $categoryId,
+                'film_name' => $data['film_name'] ?? null,
                 'character_name' => $data['character_name'],
                 'description' => $data['description'],
                 'accessories' => $data['accessories'] ?? null,
@@ -100,13 +110,15 @@ class CostumeController extends Controller
         $this->assertCategoryAllowed($request->input('category_id'));
 
         $data = $request->validated();
+        $categoryId = ($data['category_id'] ?? null) ?: $this->suggestedCategory($data['film_name'] ?? $costume->film_name ?? '');
 
-        DB::transaction(function () use ($request, $costume, $data) {
+        DB::transaction(function () use ($request, $costume, $data, $categoryId) {
             $costume->update([
-                'category_id' => $data['category_id'] ?? null,
+                'category_id' => $categoryId,
+                'film_name' => $data['film_name'] ?? $costume->film_name,
                 'character_name' => $data['character_name'],
                 'description' => $data['description'],
-                'accessories' => $data['accessories'] ?? null,
+                'accessories' => $data['accessories'] ?? $costume->accessories,
                 'gender' => $data['gender'],
                 'city' => $data['city'],
                 'price_per_day' => $data['price_per_day'],
@@ -137,7 +149,7 @@ class CostumeController extends Controller
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, Category>
+     * @return Collection<int, Category>
      */
     private function categories()
     {
@@ -162,6 +174,19 @@ class CostumeController extends Controller
         abort_unless($category->tenant_id === null || $category->tenant_id === $tenantId, 403);
     }
 
+    private function suggestedCategory(string $filmName): ?int
+    {
+        $title = mb_strtolower($filmName);
+        $categoryName = match (true) {
+            str_contains($title, 'genshin'), str_contains($title, 'game'), str_contains($title, 'valorant') => 'Game',
+            str_contains($title, 'film'), str_contains($title, 'frozen'), str_contains($title, 'spider') => 'Film',
+            str_contains($title, 'tokoh umum'), str_contains($title, 'original'), str_contains($title, 'kamen rider') => 'Tokoh Umum',
+            default => 'Anime',
+        };
+
+        return Category::query()->whereNull('tenant_id')->where('name', $categoryName)->value('id');
+    }
+
     /**
      * @param  array<string, int>  $stocks
      */
@@ -176,10 +201,12 @@ class CostumeController extends Controller
     }
 
     /**
-     * @param  array<int, \Illuminate\Http\UploadedFile>  $files
+     * @param  array<int, UploadedFile>  $files
      */
     private function storeImages(Costume $costume, array $files): void
     {
+        $placeholder = $costume->images()->where('path', 'images/placeholder.svg')->first();
+
         foreach ($files as $file) {
             if (! $file) {
                 continue;
@@ -187,7 +214,12 @@ class CostumeController extends Controller
 
             $path = $file->store('costumes', 'public');
 
-            $costume->images()->create(['path' => $path]);
+            if ($placeholder) {
+                $placeholder->update(['path' => $path]);
+                $placeholder = null;
+            } else {
+                $costume->images()->create(['path' => $path]);
+            }
         }
     }
 

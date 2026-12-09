@@ -41,6 +41,39 @@ class DashboardController extends Controller
             ->where('status', Booking::STATUS_WAITING_CONFIRMATION)
             ->count();
 
+        $totalBookings = $tenant->bookings()->count();
+
+        $waitingPayments = Payment::query()
+            ->where('status', Payment::STATUS_PENDING)
+            ->whereHas('booking', fn ($query) => $query->where('tenant_id', $tenant->id))
+            ->count();
+
+        $monthStart = now()->subMonths(5)->startOfMonth();
+        $monthlyPayments = Payment::query()
+            ->where('status', Payment::STATUS_SUCCESS)
+            ->whereNotNull('paid_at')
+            ->where('paid_at', '>=', $monthStart)
+            ->whereHas('booking', fn ($query) => $query->where('tenant_id', $tenant->id))
+            ->get(['amount', 'paid_at'])
+            ->groupBy(fn (Payment $payment) => $payment->paid_at->format('Y-m'))
+            ->map(fn ($payments) => (int) $payments->sum('amount'));
+
+        $monthlySales = collect(range(0, 5))->map(function (int $offset) use ($monthStart, $monthlyPayments) {
+            $month = $monthStart->copy()->addMonths($offset);
+
+            return [
+                'label' => ucfirst($month->locale('id')->translatedFormat('M')),
+                'amount' => $monthlyPayments->get($month->format('Y-m'), 0),
+            ];
+        });
+
+        $maxMonthlySales = max(1, (int) $monthlySales->max('amount'));
+        $monthlySales = $monthlySales->map(function (array $month) use ($maxMonthlySales) {
+            $month['height'] = max(8, (int) round(($month['amount'] / $maxMonthlySales) * 100));
+
+            return $month;
+        });
+
         $recentBookings = $tenant->bookings()
             ->with(['customer', 'costume'])
             ->latest()
@@ -55,6 +88,9 @@ class DashboardController extends Controller
             'earnings' => $earnings,
             'averageRating' => $averageRating ? round((float) $averageRating, 1) : 0,
             'pendingRequests' => $pendingRequests,
+            'totalBookings' => $totalBookings,
+            'waitingPayments' => $waitingPayments,
+            'monthlySales' => $monthlySales,
             'recentBookings' => $recentBookings,
             'commissionPercent' => $commissionPercent,
         ]);

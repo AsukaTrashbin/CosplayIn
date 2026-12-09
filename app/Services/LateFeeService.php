@@ -26,7 +26,7 @@ class LateFeeService
         $rate = (int) Setting::get('late_fee_per_day', config('cosplayin.late_fee.per_day', 50000));
         $maximum = (int) Setting::get('max_late_fee', config('cosplayin.late_fee.max', 500000));
 
-        $fee = min($daysLate * $rate, $maximum);
+        $fee = $maximum > 0 ? min($daysLate * $rate, $maximum) : $daysLate * $rate;
 
         return [
             'days_late' => $daysLate,

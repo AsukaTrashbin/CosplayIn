@@ -6,20 +6,16 @@
 @php
     $layoutTenant = auth()->user()?->tenant;
     $sidebarItems = [
-        ['label' => 'Dashboard', 'route' => 'tenant.dashboard', 'active' => request()->routeIs('tenant.dashboard')],
-        ['label' => 'Pengajuan Sewa', 'route' => 'tenant.bookings.index', 'active' => request()->routeIs('tenant.bookings.*')],
-        ['label' => 'Pesanan Aktif', 'route' => 'tenant.orders.index', 'active' => request()->routeIs('tenant.orders.*')],
+        ['label' => 'Ringkasan', 'route' => 'tenant.dashboard', 'active' => request()->routeIs('tenant.dashboard')],
         ['label' => 'Kostum Saya', 'route' => 'tenant.costumes.index', 'active' => request()->routeIs('tenant.costumes.*') || request()->routeIs('tenant.categories.*')],
-        ['label' => 'Laporan', 'route' => 'tenant.reports', 'active' => request()->routeIs('tenant.reports*')],
-        ['label' => 'Profil Toko', 'route' => 'tenant.profile.edit', 'active' => request()->routeIs('tenant.profile.*')],
+        ['label' => 'Pesanan', 'route' => 'tenant.orders.index', 'active' => request()->routeIs('tenant.orders.*') || request()->routeIs('tenant.bookings.*')],
+        ['label' => 'Pembayaran', 'route' => 'tenant.payments.index', 'active' => request()->routeIs('tenant.payments.*')],
+        ['label' => 'Profile', 'route' => 'tenant.profile.edit', 'active' => request()->routeIs('tenant.profile.*')],
     ];
 @endphp
 
 <div class="tenant-shell">
     <aside class="filter-sidebar tenant-sidebar">
-        <p class="hero-eyebrow tenant-sidebar-heading mb-1">TENANT</p>
-        <p class="fw-semibold tenant-sidebar-store mb-0">{{ $layoutTenant?->store_name }}</p>
-
         <nav class="tenant-sidebar-nav" aria-label="Menu tenant">
             @foreach ($sidebarItems as $item)
                 <a href="{{ route($item['route']) }}"
@@ -33,7 +29,7 @@
         <div class="tenant-sidebar-footer">
             <hr class="sidebar-divider">
             <p class="fw-semibold mb-1">{{ $layoutTenant?->store_name }}</p>
-            <p class="text-muted-ci small mb-0">Akun tenant</p>
+            <p class="text-muted-ci small mb-0">{{ $layoutTenant?->city }} &middot; Terverifikasi</p>
         </div>
     </aside>
 

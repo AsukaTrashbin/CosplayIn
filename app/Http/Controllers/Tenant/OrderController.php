@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookingFilterRequest;
 use App\Models\Booking;
+use App\Models\Setting;
 use App\Services\AvailabilityService;
 use App\Services\NotificationService;
 use App\Services\PaymentService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
@@ -35,9 +37,20 @@ class OrderController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $selectedBooking = $request->integer('selected') > 0
+            ? Booking::query()
+                ->where('tenant_id', $tenant->id)
+                ->with(['user', 'costume.images', 'costume.category', 'latestPayment', 'returnItem'])
+                ->find($request->integer('selected'))
+            : null;
+
+        $ktpAvailable = $selectedBooking?->ktp_path
+            && Storage::disk('local')->exists($selectedBooking->ktp_path);
+
         $base = Booking::query()->where('tenant_id', $tenant->id);
 
         $counts = [
+            'waiting_confirmation' => (clone $base)->where('status', Booking::STATUS_WAITING_CONFIRMATION)->count(),
             'waiting_payment' => (clone $base)->where('status', Booking::STATUS_WAITING_PAYMENT)->count(),
             'rented' => (clone $base)->where('status', Booking::STATUS_RENTED)->count(),
             'due_return' => (clone $base)
@@ -52,6 +65,9 @@ class OrderController extends Controller
             'filters' => $filters,
             'counts' => $counts,
             'statusOptions' => Booking::statusOptions(),
+            'selectedBooking' => $selectedBooking,
+            'ktpAvailable' => $ktpAvailable,
+            'lateFeePerDay' => (int) Setting::get('late_fee_per_day', config('cosplayin.late_fee.per_day', 50000)),
         ]);
     }
 
@@ -62,9 +78,12 @@ class OrderController extends Controller
         $booking->load([
             'user',
             'costume.images',
+            'costume.category',
+            'latestPayment',
             'statusHistory',
             'returnItem',
         ]);
+        $ktpAvailable = $booking->ktp_path && Storage::disk('local')->exists($booking->ktp_path);
 
         $isCancelled = in_array($booking->status, [
             Booking::STATUS_REJECTED,
@@ -82,7 +101,7 @@ class OrderController extends Controller
             default => 1,
         };
 
-        return view('tenant.pesanan.show', compact('booking', 'currentStep', 'isCancelled'));
+        return view('tenant.pesanan.show', compact('booking', 'currentStep', 'isCancelled', 'ktpAvailable'));
     }
 
     public function markReady(Booking $booking, NotificationService $notifications): RedirectResponse

@@ -12,18 +12,14 @@ class HomeController extends Controller
     {
         $filters = $request->validated();
 
-        /**
-         * Data contoh untuk kartu "Cosplay populer".
-         * Ganti dengan query database saat data kostum sudah siap.
-         *
-         * @var array<int, array{name: string, price: int, available: bool}>
-         */
-        $popularCosplays = [
-            ['name' => 'Nama Karakter', 'price' => 150000, 'available' => true],
-            ['name' => 'Nama Karakter', 'price' => 120000, 'available' => true],
-            ['name' => 'Nama Karakter', 'price' => 135000, 'available' => true],
-            ['name' => 'Nama Karakter', 'price' => 100000, 'available' => true],
-        ];
+        $popularCosplays = Costume::query()
+            ->visibleToPublic()
+            ->with(['primaryImage', 'category', 'sizes'])
+            ->withAvg('reviews', 'rating')
+            ->orderByDesc('is_popular')
+            ->latest()
+            ->take(4)
+            ->get();
 
         $cities = Costume::query()
             ->visibleToPublic()

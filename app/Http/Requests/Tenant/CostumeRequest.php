@@ -24,6 +24,7 @@ class CostumeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'film_name' => ['required', 'string', 'max:255'],
             'character_name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
             'accessories' => ['nullable', 'string', 'max:5000'],
@@ -48,6 +49,7 @@ class CostumeRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'film_name.required' => 'Nama film atau anime wajib diisi.',
             'character_name.required' => 'Nama karakter wajib diisi.',
             'description.required' => 'Deskripsi kostum wajib diisi.',
             'price_per_day.min' => 'Harga sewa minimal Rp1.000 per hari.',

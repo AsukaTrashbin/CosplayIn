@@ -13,8 +13,7 @@ class ReturnService
         private readonly LateFeeService $lateFee,
         private readonly AvailabilityService $availability,
         private readonly NotificationService $notifications,
-    ) {
-    }
+    ) {}
 
     /**
      * Customer memulai proses pengembalian.
@@ -69,6 +68,42 @@ class ReturnService
         );
 
         return $return;
+    }
+
+    /**
+     * Tenant records a return received in person or by courier.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function verifyForTenant(Booking $booking, array $data): ReturnItem
+    {
+        $return = $booking->returnItem;
+
+        if (! $return) {
+            $return = DB::transaction(function () use ($booking) {
+                $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+                if (! in_array($locked->status, [
+                    Booking::STATUS_PAID,
+                    Booking::STATUS_READY_TO_PROCESS,
+                    Booking::STATUS_RENTED,
+                ], true)) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Pesanan ini belum dapat diproses untuk pengembalian.',
+                    ]);
+                }
+
+                $return = ReturnItem::query()->create([
+                    'booking_id' => $locked->id,
+                    'method' => ReturnItem::METHOD_COURIER,
+                ]);
+                $locked->update(['status' => Booking::STATUS_RETURNED]);
+
+                return $return;
+            });
+        }
+
+        return $this->verify($return, $data);
     }
 
     /**

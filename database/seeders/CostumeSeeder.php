@@ -21,6 +21,7 @@ class CostumeSeeder extends Seeder
         $costumes = [
             [
                 'character_name' => 'Naruto Uzumaki',
+                'film_name' => 'Naruto Shippuden',
                 'category' => 'Anime',
                 'gender' => 'male',
                 'city' => 'Jakarta',
@@ -32,6 +33,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Sailor Moon',
+                'film_name' => 'Sailor Moon',
                 'category' => 'Anime',
                 'gender' => 'female',
                 'city' => 'Bandung',
@@ -43,6 +45,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Raiden Shogun',
+                'film_name' => 'Genshin Impact',
                 'category' => 'Game',
                 'gender' => 'female',
                 'city' => 'Jakarta',
@@ -54,6 +57,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Zhongli',
+                'film_name' => 'Genshin Impact',
                 'category' => 'Game',
                 'gender' => 'male',
                 'city' => 'Surabaya',
@@ -65,6 +69,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Spider-Man',
+                'film_name' => 'Spider-Man',
                 'category' => 'Film',
                 'gender' => 'male',
                 'city' => 'Bandung',
@@ -76,6 +81,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Elsa Frozen',
+                'film_name' => 'Frozen',
                 'category' => 'Film',
                 'gender' => 'female',
                 'city' => 'Yogyakarta',
@@ -87,6 +93,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Hatsune Miku',
+                'film_name' => 'Vocaloid',
                 'category' => 'Anime',
                 'gender' => 'female',
                 'city' => 'Medan',
@@ -98,6 +105,7 @@ class CostumeSeeder extends Seeder
             ],
             [
                 'character_name' => 'Kamen Rider',
+                'film_name' => 'Kamen Rider',
                 'category' => 'Tokoh Umum',
                 'gender' => 'unisex',
                 'city' => 'Semarang',
@@ -117,6 +125,7 @@ class CostumeSeeder extends Seeder
                 ],
                 [
                     'category_id' => $categories->get($data['category'])?->id,
+                    'film_name' => $data['film_name'],
                     'description' => $data['description'],
                     'accessories' => $data['accessories'],
                     'gender' => $data['gender'],
